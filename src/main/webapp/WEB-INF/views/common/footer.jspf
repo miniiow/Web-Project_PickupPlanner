@@ -1,0 +1,12 @@
+</main>
+<footer class="site-footer">
+	<div class="container">
+		<p>픽업 플래너는 게임 회사와 관계없는 <strong>비공식 팬 프로젝트</strong>입니다.
+			게임 이름, 캐릭터 이름, 이미지 등의 저작권은 각 게임 회사에 있습니다.</p>
+		<c:if test="${not empty sourceNotice}">
+			<p><c:out value="${sourceNotice}"/></p>
+		</c:if>
+	</div>
+</footer>
+</body>
+</html>

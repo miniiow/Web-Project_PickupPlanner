@@ -1,0 +1,1 @@
+<%-- 캐릭터 작은 이미지. 사용 전 ch 에 CharacterInfo 를 둔다. 이미지가 없으면 아무것도 그리지 않고, 못 불러오면 숨긴다. --%><c:if test="${not empty ch.imagePath}"><img class="char-img" src="${pageContext.request.contextPath}/images/${ch.imagePath}" alt="" loading="lazy" onerror="this.remove()"></c:if>

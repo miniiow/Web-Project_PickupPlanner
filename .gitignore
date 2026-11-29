@@ -24,3 +24,10 @@ db.properties
 
 # Docker 개발 환경 비밀번호 (값을 비운 .env.example 은 올린다)
 .env
+
+# 로컬에서 만든 SQL (관리자 계정 등, 비밀번호 해시가 들어 있음)
+*.local.sql
+*.local.txt
+
+# Python 실행 때 생기는 캐시
+__pycache__/

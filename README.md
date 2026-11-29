@@ -59,3 +59,7 @@
 |docs/02_database/테이블_도출.md|DB 설계 원칙, 테이블 목록, 요구사항과 테이블 연결|
 |docs/02_database/ERD.md|테이블 관계도|
 |docs/02_database/테이블_정의서.md|컬럼별 테이블 정의와 규칙 모델 예시|
+|docs/02_database/계정_생성.sql|프로젝트 전용 DB 계정(PICKUP) 생성(윈도우용)|
+|docs/02_database/테이블_생성.sql|1차 구현 범위 테이블 20개와 인덱스 생성|
+|docs/02_database/기본_데이터.sql|명일방주 설정값, 캐릭터와 출현 풀, 시험용 배너|
+|docker/README.md|맥북 Docker 개발 환경(Oracle, Tomcat) 실행 방법|

@@ -1,4 +1,4 @@
--- 픽업 플래너 테이블 생성 (1차 구현 범위 19개)
+-- 픽업 플래너 테이블 생성 (1차 구현 범위 20개)
 -- 관련 이슈 : #8
 -- 근거 문서 : 테이블_도출.md (구현 단계), 테이블_정의서.md
 -- 실행 계정 : PICKUP (접속 서비스 FREEPDB1)
@@ -20,6 +20,7 @@ END;
 -- ------------------------------------------------------------
 DROP TABLE IF EXISTS import_item       CASCADE CONSTRAINTS PURGE;
 DROP TABLE IF EXISTS import_batch      CASCADE CONSTRAINTS PURGE;
+DROP TABLE IF EXISTS banner_avail      CASCADE CONSTRAINTS PURGE;
 DROP TABLE IF EXISTS banner_pickup     CASCADE CONSTRAINTS PURGE;
 DROP TABLE IF EXISTS banner_schedule   CASCADE CONSTRAINTS PURGE;
 DROP TABLE IF EXISTS banner            CASCADE CONSTRAINTS PURGE;
@@ -140,15 +141,17 @@ CREATE TABLE game_character (
   name         VARCHAR2(100 CHAR) NOT NULL,
   rarity_id    NUMBER             NOT NULL,
   image_path   VARCHAR2(500 CHAR),
+  base_released CHAR(1)           DEFAULT 'Y' NOT NULL,
   active       CHAR(1)            DEFAULT 'Y' NOT NULL,
   CONSTRAINT pk_game_character PRIMARY KEY (character_id),
   CONSTRAINT fk_character_game FOREIGN KEY (game_id) REFERENCES game (game_id),
   CONSTRAINT fk_character_rarity FOREIGN KEY (rarity_id) REFERENCES rarity (rarity_id),
+  CONSTRAINT ck_character_released CHECK (base_released IN ('Y', 'N')),
   CONSTRAINT ck_character_active CHECK (active IN ('Y', 'N'))
 );
 
--- 캐릭터가 속한 출현 풀. 픽업이 아닌 캐릭터는 배너 종류의 풀(banner_type.pool_code)에서 뽑는다.
--- 어느 풀에도 없는 캐릭터(한정, 콜라보)는 픽업일 때만 나온다.
+-- 캐릭터가 속한 출현 풀. 출현 목록(banner_avail)이 없는 배너는 픽업이 아닌 캐릭터를
+-- 배너 종류의 풀(banner_type.pool_code)에서 뽑는다. 어느 풀에도 없는 캐릭터(한정, 콜라보)는 픽업일 때만 나온다.
 CREATE TABLE character_pool (
   character_id NUMBER            NOT NULL,
   pool_code    VARCHAR2(20 CHAR) NOT NULL,
@@ -231,10 +234,12 @@ CREATE TABLE banner_type (
   name            VARCHAR2(50 CHAR) NOT NULL,
   default_rule_id NUMBER,
   pool_code       VARCHAR2(20 CHAR)  NOT NULL,
+  lead_days       NUMBER,
   CONSTRAINT pk_banner_type PRIMARY KEY (banner_type_id),
   CONSTRAINT fk_banner_type_game FOREIGN KEY (game_id) REFERENCES game (game_id),
   CONSTRAINT fk_banner_type_rule FOREIGN KEY (default_rule_id) REFERENCES gacha_rule (rule_id),
-  CONSTRAINT uq_banner_type_code UNIQUE (game_id, code)
+  CONSTRAINT uq_banner_type_code UNIQUE (game_id, code),
+  CONSTRAINT ck_banner_type_lead CHECK (lead_days >= 0)
 );
 
 -- 가져온 배너는 규칙을 정하기 전에 PENDING 으로 들어오지만, rule_id 는 종류의 기본 규칙으로 채운다
@@ -243,8 +248,8 @@ CREATE TABLE banner (
   game_id        NUMBER             NOT NULL,
   banner_type_id NUMBER             NOT NULL,
   rule_id        NUMBER             NOT NULL,
-  external_id    VARCHAR2(100 CHAR),
   name           VARCHAR2(200 CHAR) NOT NULL,
+  note           VARCHAR2(1000 CHAR),
   image_path     VARCHAR2(500 CHAR),
   status         VARCHAR2(10)       NOT NULL,
   created_at     TIMESTAMP          DEFAULT SYSTIMESTAMP NOT NULL,
@@ -255,12 +260,14 @@ CREATE TABLE banner (
   CONSTRAINT ck_banner_status CHECK (status IN ('PENDING', 'ACTIVE', 'INACTIVE'))
 );
 
+-- 배너 ID 는 서버마다 달라서 일정에 둔다. 예상 일정은 external_id 를 비운다.
 CREATE TABLE banner_schedule (
-  banner_id NUMBER    NOT NULL,
-  server_id NUMBER    NOT NULL,
-  start_at  TIMESTAMP NOT NULL,
-  end_at    TIMESTAMP NOT NULL,
-  confirmed CHAR(1)   DEFAULT 'N' NOT NULL,
+  banner_id   NUMBER             NOT NULL,
+  server_id   NUMBER             NOT NULL,
+  external_id VARCHAR2(100 CHAR),
+  start_at    TIMESTAMP          NOT NULL,
+  end_at      TIMESTAMP          NOT NULL,
+  confirmed   CHAR(1)            DEFAULT 'N' NOT NULL,
   CONSTRAINT pk_banner_schedule PRIMARY KEY (banner_id, server_id),
   CONSTRAINT fk_schedule_banner FOREIGN KEY (banner_id) REFERENCES banner (banner_id),
   CONSTRAINT fk_schedule_server FOREIGN KEY (server_id) REFERENCES server (server_id),
@@ -277,6 +284,15 @@ CREATE TABLE banner_pickup (
   CONSTRAINT fk_pickup_banner FOREIGN KEY (banner_id) REFERENCES banner (banner_id),
   CONSTRAINT fk_pickup_character FOREIGN KEY (character_id) REFERENCES game_character (character_id),
   CONSTRAINT ck_pickup_weight CHECK (weight > 0)
+);
+
+-- 배너에서 나올 수 있는 캐릭터(픽업 포함). 행이 있는 배너는 풀 대신 이 목록에서 뽑는다.
+CREATE TABLE banner_avail (
+  banner_id    NUMBER NOT NULL,
+  character_id NUMBER NOT NULL,
+  CONSTRAINT pk_banner_avail PRIMARY KEY (banner_id, character_id),
+  CONSTRAINT fk_avail_banner FOREIGN KEY (banner_id) REFERENCES banner (banner_id),
+  CONSTRAINT fk_avail_character FOREIGN KEY (character_id) REFERENCES game_character (character_id)
 );
 
 -- ------------------------------------------------------------
@@ -301,6 +317,7 @@ CREATE TABLE import_item (
   item_id     NUMBER GENERATED ALWAYS AS IDENTITY,
   batch_id    NUMBER             NOT NULL,
   entity_type VARCHAR2(10)       NOT NULL,
+  server_id   NUMBER,
   external_id VARCHAR2(100 CHAR) NOT NULL,
   change_type VARCHAR2(10)       NOT NULL,
   payload     CLOB               NOT NULL,
@@ -310,6 +327,7 @@ CREATE TABLE import_item (
   CONSTRAINT pk_import_item PRIMARY KEY (item_id),
   CONSTRAINT fk_item_batch FOREIGN KEY (batch_id) REFERENCES import_batch (batch_id),
   CONSTRAINT fk_item_member FOREIGN KEY (reviewed_by) REFERENCES member (member_id),
+  CONSTRAINT fk_item_server FOREIGN KEY (server_id) REFERENCES server (server_id),
   CONSTRAINT ck_item_entity CHECK (entity_type IN ('BANNER', 'EVENT', 'CHARACTER')),
   CONSTRAINT ck_item_change CHECK (change_type IN ('NEW', 'CHANGED')),
   CONSTRAINT ck_item_status CHECK (status IN ('WAITING', 'APPLIED', 'EXCLUDED'))
@@ -324,15 +342,16 @@ CREATE UNIQUE INDEX uq_currency_external ON currency
   (CASE WHEN external_id IS NOT NULL THEN game_id END, external_id);
 CREATE UNIQUE INDEX uq_character_external ON game_character
   (CASE WHEN external_id IS NOT NULL THEN game_id END, external_id);
-CREATE UNIQUE INDEX uq_banner_external ON banner
-  (CASE WHEN external_id IS NOT NULL THEN game_id END, external_id);
+CREATE UNIQUE INDEX uq_schedule_external ON banner_schedule
+  (CASE WHEN external_id IS NOT NULL THEN server_id END, external_id);
 
 CREATE INDEX ix_banner_game_status ON banner (game_id, status);
 CREATE INDEX ix_schedule_server_period ON banner_schedule (server_id, start_at, end_at);
 CREATE INDEX ix_item_batch_status ON import_item (batch_id, status);
+CREATE INDEX ix_avail_character ON banner_avail (character_id);
 
 -- ------------------------------------------------------------
--- 확인: 19개 테이블이 나오면 성공
+-- 확인: 20개 테이블이 나오면 성공
 -- ------------------------------------------------------------
 SELECT COUNT(*) AS table_count
   FROM user_tables
@@ -340,4 +359,4 @@ SELECT COUNT(*) AS table_count
    'MEMBER', 'GAME', 'SERVER', 'CURRENCY', 'CURRENCY_EXCHANGE', 'PULL_COST',
    'RARITY', 'GAME_CHARACTER', 'CHARACTER_POOL', 'PITY_GROUP', 'GACHA_RULE', 'RULE_RATE',
    'RULE_GUARANTEE', 'BANNER_TYPE', 'BANNER', 'BANNER_SCHEDULE', 'BANNER_PICKUP',
-   'IMPORT_BATCH', 'IMPORT_ITEM');
+   'BANNER_AVAIL', 'IMPORT_BATCH', 'IMPORT_ITEM');

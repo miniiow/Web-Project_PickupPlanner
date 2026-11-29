@@ -11,6 +11,8 @@
 --  - 캐릭터, 실제 배너의 ID·기간·픽업 : ArknightsAssets/ArknightsGamedata (kr)
 --    배너 이름은 알아보기 쉽게 "종류: 픽업" 형태로 붙였다. 일시는 한국 시간이다.
 --  - 예시 배너는 실제 배너가 아니며 일정도 시험용이다
+--  - 한국·중국 일정 차이(lead_days) : 최근 배너 시작일 차이의 중앙값(한정 166일, 콜라보 180일)
+--  - 배너별 출현 목록(banner_avail)은 가져오기 기능에서 PRTS 데이터로 넣는다. 여기서는 넣지 않는다
 -- 커널 헤드헌팅은 다루지 않는다(요구사항 C6). 커널 규칙·배너·출현 풀은 넣지 않는다.
 -- 출현 풀 (character_pool) : STANDARD(표준). 풀이 없으면 픽업일 때만 나온다.
 --  - 커널 전용(공개 데이터의 classicPotentialItemId) 5·6성은 캐릭터 정보만 넣고 풀은 없다
@@ -91,12 +93,12 @@ DECLARE
   PROCEDURE add_banner(p_type NUMBER, p_rule NUMBER, p_external VARCHAR2, p_name VARCHAR2,
                        p_start TIMESTAMP, p_end TIMESTAMP, p_confirmed CHAR) IS
   BEGIN
-    INSERT INTO banner (game_id, banner_type_id, rule_id, external_id, name, status)
-    VALUES (v_game, p_type, p_rule, p_external, p_name, 'ACTIVE')
+    INSERT INTO banner (game_id, banner_type_id, rule_id, name, status)
+    VALUES (v_game, p_type, p_rule, p_name, 'ACTIVE')
     RETURNING banner_id INTO v_banner;
 
-    INSERT INTO banner_schedule (banner_id, server_id, start_at, end_at, confirmed)
-    VALUES (v_banner, v_kr, p_start, p_end, p_confirmed);
+    INSERT INTO banner_schedule (banner_id, server_id, external_id, start_at, end_at, confirmed)
+    VALUES (v_banner, v_kr, p_external, p_start, p_end, p_confirmed);
   END;
 
   -- 캐릭터와 출현 풀을 넣는다. p_pools : 'S' 표준, NULL 없음(한정·콜라보·커널 전용)
@@ -178,14 +180,15 @@ BEGIN
   add_guarantee(v_rule_collab,   2, 'RARITY_BY', 50, v_r5, 'N', '처음 50회 안에 픽업 5성이 없으면 다음 5성은 픽업');
 
   -- 배너 종류 (한정은 규칙을 확인한 뒤 연결한다)
-  INSERT INTO banner_type (game_id, code, name, default_rule_id, pool_code)
-  VALUES (v_game, 'STANDARD', '표준', v_rule_standard, 'STANDARD')
+  -- lead_days : 중국 일정에 더해 한국 예상 일정을 만드는 일수. 표준은 한국이 중국 순서를 따르지 않아 비운다
+  INSERT INTO banner_type (game_id, code, name, default_rule_id, pool_code, lead_days)
+  VALUES (v_game, 'STANDARD', '표준', v_rule_standard, 'STANDARD', NULL)
   RETURNING banner_type_id INTO v_type_standard;
-  INSERT INTO banner_type (game_id, code, name, default_rule_id, pool_code)
-  VALUES (v_game, 'COLLAB', '콜라보', v_rule_collab, 'STANDARD')
+  INSERT INTO banner_type (game_id, code, name, default_rule_id, pool_code, lead_days)
+  VALUES (v_game, 'COLLAB', '콜라보', v_rule_collab, 'STANDARD', 180)
   RETURNING banner_type_id INTO v_type_collab;
-  INSERT INTO banner_type (game_id, code, name, default_rule_id, pool_code)
-  VALUES (v_game, 'LIMITED', '한정', NULL, 'STANDARD');
+  INSERT INTO banner_type (game_id, code, name, default_rule_id, pool_code, lead_days)
+  VALUES (v_game, 'LIMITED', '한정', NULL, 'STANDARD', 166);
 
   -- 캐릭터 전체 (6성 → 3성)
   add_character('char_003_kalts', '켈시', v_r6, NULL);

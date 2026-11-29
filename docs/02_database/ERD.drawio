@@ -19,10 +19,10 @@
         <mxCell id="t_banner_c3" parent="t_banner" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="FK   rule_id  NUMBER" vertex="1">
           <mxGeometry height="18" width="229" y="82" as="geometry" />
         </mxCell>
-        <mxCell id="t_banner_c4" parent="t_banner" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     external_id  VARCHAR2(100)" vertex="1">
+        <mxCell id="t_banner_c4" parent="t_banner" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     name  VARCHAR2(200)" vertex="1">
           <mxGeometry height="18" width="229" y="100" as="geometry" />
         </mxCell>
-        <mxCell id="t_banner_c5" parent="t_banner" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     name  VARCHAR2(200)" vertex="1">
+        <mxCell id="t_banner_c5" parent="t_banner" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     note  VARCHAR2(1000)" vertex="1">
           <mxGeometry height="18" width="229" y="118" as="geometry" />
         </mxCell>
         <mxCell id="t_banner_c6" parent="t_banner" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     image_path  VARCHAR2(500)" vertex="1">
@@ -83,7 +83,7 @@
           <mxGeometry height="18" width="210" y="100" as="geometry" />
         </mxCell>
         <mxCell id="t_banner_schedule" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#ffe6cc;strokeColor=#d79b00;swimlaneFillColor=#ffffff;fontSize=13;" value="banner_schedule" vertex="1">
-          <mxGeometry height="118" width="210" x="960" y="360" as="geometry" />
+          <mxGeometry height="136" width="210" x="960" y="360" as="geometry" />
         </mxCell>
         <mxCell id="t_banner_schedule_c0" parent="t_banner_schedule" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;fontStyle=1;" value="PK,FKbanner_id  NUMBER" vertex="1">
           <mxGeometry height="18" width="210" y="28" as="geometry" />
@@ -92,16 +92,16 @@
           <mxGeometry height="18" width="210" y="46" as="geometry" />
         </mxCell>
         <mxCell id="t_banner_schedule_c2" parent="t_banner_schedule" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     start_at  TIMESTAMP" vertex="1">
-          <mxGeometry height="18" width="210" y="64" as="geometry" />
-        </mxCell>
-        <mxCell id="t_banner_schedule_c3" parent="t_banner_schedule" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     end_at  TIMESTAMP" vertex="1">
           <mxGeometry height="18" width="210" y="82" as="geometry" />
         </mxCell>
-        <mxCell id="t_banner_schedule_c4" parent="t_banner_schedule" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     confirmed  CHAR(1)" vertex="1">
+        <mxCell id="t_banner_schedule_c3" parent="t_banner_schedule" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     end_at  TIMESTAMP" vertex="1">
           <mxGeometry height="18" width="210" y="100" as="geometry" />
         </mxCell>
+        <mxCell id="t_banner_schedule_c4" parent="t_banner_schedule" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     confirmed  CHAR(1)" vertex="1">
+          <mxGeometry height="18" width="210" y="118" as="geometry" />
+        </mxCell>
         <mxCell id="t_banner_type" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#ffe6cc;strokeColor=#d79b00;swimlaneFillColor=#ffffff;fontSize=13;" value="banner_type" vertex="1">
-          <mxGeometry height="136" width="210" x="654" y="630" as="geometry" />
+          <mxGeometry height="154" width="210" x="654" y="630" as="geometry" />
         </mxCell>
         <mxCell id="t_banner_type_c0" parent="t_banner_type" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;fontStyle=1;" value="PK   banner_type_id  NUMBER" vertex="1">
           <mxGeometry height="18" width="210" y="28" as="geometry" />
@@ -272,7 +272,7 @@
           <mxGeometry height="18" width="223" y="100" as="geometry" />
         </mxCell>
         <mxCell id="t_game_character" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontSize=13;" value="game_character" vertex="1">
-          <mxGeometry height="154" width="229" x="339" y="342" as="geometry" />
+          <mxGeometry height="172" width="229" x="339" y="342" as="geometry" />
         </mxCell>
         <mxCell id="t_game_character_c0" parent="t_game_character" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;fontStyle=1;" value="PK   character_id  NUMBER" vertex="1">
           <mxGeometry height="18" width="229" y="28" as="geometry" />
@@ -293,7 +293,7 @@
           <mxGeometry height="18" width="229" y="118" as="geometry" />
         </mxCell>
         <mxCell id="t_game_character_c6" parent="t_game_character" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     active  CHAR(1)" vertex="1">
-          <mxGeometry height="18" width="229" y="136" as="geometry" />
+          <mxGeometry height="18" width="229" y="154" as="geometry" />
         </mxCell>
         <mxCell id="t_game_event" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#d5e8d4;strokeColor=#82b366;swimlaneFillColor=#ffffff;fontSize=13;" value="game_event" vertex="1">
           <mxGeometry height="118" width="229" x="1559" y="900" as="geometry" />
@@ -338,7 +338,7 @@
           <mxGeometry height="18" width="210" y="136" as="geometry" />
         </mxCell>
         <mxCell id="t_import_item" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#f5f5f5;strokeColor=#666666;swimlaneFillColor=#ffffff;fontSize=13;" value="import_item" vertex="1">
-          <mxGeometry height="172" width="229" x="40" y="603" as="geometry" />
+          <mxGeometry height="190" width="229" x="40" y="603" as="geometry" />
         </mxCell>
         <mxCell id="t_import_item_c0" parent="t_import_item" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;fontStyle=1;" value="PK   item_id  NUMBER" vertex="1">
           <mxGeometry height="18" width="229" y="28" as="geometry" />
@@ -350,19 +350,19 @@
           <mxGeometry height="18" width="229" y="64" as="geometry" />
         </mxCell>
         <mxCell id="t_import_item_c3" parent="t_import_item" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     external_id  VARCHAR2(100)" vertex="1">
-          <mxGeometry height="18" width="229" y="82" as="geometry" />
-        </mxCell>
-        <mxCell id="t_import_item_c4" parent="t_import_item" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     change_type  VARCHAR2(10)" vertex="1">
           <mxGeometry height="18" width="229" y="100" as="geometry" />
         </mxCell>
-        <mxCell id="t_import_item_c5" parent="t_import_item" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     payload  CLOB" vertex="1">
+        <mxCell id="t_import_item_c4" parent="t_import_item" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     change_type  VARCHAR2(10)" vertex="1">
           <mxGeometry height="18" width="229" y="118" as="geometry" />
         </mxCell>
-        <mxCell id="t_import_item_c6" parent="t_import_item" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     status  VARCHAR2(10)" vertex="1">
+        <mxCell id="t_import_item_c5" parent="t_import_item" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     payload  CLOB" vertex="1">
           <mxGeometry height="18" width="229" y="136" as="geometry" />
         </mxCell>
-        <mxCell id="t_import_item_c7" parent="t_import_item" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="FK   reviewed_by  NUMBER" vertex="1">
+        <mxCell id="t_import_item_c6" parent="t_import_item" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     status  VARCHAR2(10)" vertex="1">
           <mxGeometry height="18" width="229" y="154" as="geometry" />
+        </mxCell>
+        <mxCell id="t_import_item_c7" parent="t_import_item" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="FK   reviewed_by  NUMBER" vertex="1">
+          <mxGeometry height="18" width="229" y="172" as="geometry" />
         </mxCell>
         <mxCell id="t_income" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#d5e8d4;strokeColor=#82b366;swimlaneFillColor=#ffffff;fontSize=13;" value="income" vertex="1">
           <mxGeometry height="190" width="223" x="1862" y="324" as="geometry" />
@@ -913,7 +913,7 @@
         <mxCell id="e50" edge="1" parent="1" source="t_import_batch" style="endArrow=ERmany;startArrow=ERmandOne;endFill=0;startFill=0;html=1;fontSize=10;strokeColor=#555555;rounded=0;" target="t_import_item" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-      <mxCell id="t_character_pool" value="character_pool" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontSize=13;" vertex="1" parent="1"><mxGeometry x="339" y="242" width="250" height="64" as="geometry"/></mxCell><mxCell id="t_character_pool_c0" value="PK,FKcharacter_id  NUMBER" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;fontStyle=1;" vertex="1" parent="t_character_pool"><mxGeometry y="28" width="250" height="18" as="geometry"/></mxCell><mxCell id="t_character_pool_c1" value="PK   pool_code  VARCHAR2(20)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;fontStyle=1;" vertex="1" parent="t_character_pool"><mxGeometry y="46" width="250" height="18" as="geometry"/></mxCell><mxCell id="e_character_pool" value="출현 풀" style="endArrow=ERmany;startArrow=ERmandOne;endFill=0;startFill=0;html=1;fontSize=10;strokeColor=#555555;rounded=0;" edge="1" parent="1" source="t_game_character" target="t_character_pool"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="t_banner_type_pool" parent="t_banner_type" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     pool_code  VARCHAR2(20)" vertex="1"><mxGeometry y="118" width="210" height="18" as="geometry"/></mxCell></root>
+      <mxCell id="t_character_pool" value="character_pool" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontSize=13;" vertex="1" parent="1"><mxGeometry x="339" y="242" width="250" height="64" as="geometry"/></mxCell><mxCell id="t_character_pool_c0" value="PK,FKcharacter_id  NUMBER" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;fontStyle=1;" vertex="1" parent="t_character_pool"><mxGeometry y="28" width="250" height="18" as="geometry"/></mxCell><mxCell id="t_character_pool_c1" value="PK   pool_code  VARCHAR2(20)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;fontStyle=1;" vertex="1" parent="t_character_pool"><mxGeometry y="46" width="250" height="18" as="geometry"/></mxCell><mxCell id="e_character_pool" value="출현 풀" style="endArrow=ERmany;startArrow=ERmandOne;endFill=0;startFill=0;html=1;fontSize=10;strokeColor=#555555;rounded=0;" edge="1" parent="1" source="t_game_character" target="t_character_pool"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="t_banner_type_pool" parent="t_banner_type" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     pool_code  VARCHAR2(20)" vertex="1"><mxGeometry y="118" width="210" height="18" as="geometry"/></mxCell><mxCell id="t_banner_schedule_ext" parent="t_banner_schedule" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     external_id  VARCHAR2(100)" vertex="1"><mxGeometry y="64" width="210" height="18" as="geometry"/></mxCell><mxCell id="t_banner_type_lead" parent="t_banner_type" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     lead_days  NUMBER" vertex="1"><mxGeometry y="136" width="210" height="18" as="geometry"/></mxCell><mxCell id="t_game_character_released" parent="t_game_character" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="     base_released  CHAR(1)" vertex="1"><mxGeometry y="136" width="229" height="18" as="geometry"/></mxCell><mxCell id="t_import_item_server" parent="t_import_item" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;" value="FK   server_id  NUMBER" vertex="1"><mxGeometry y="64" width="229" height="18" as="geometry"/></mxCell><mxCell id="t_banner_avail" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#ffe6cc;strokeColor=#d79b00;swimlaneFillColor=#ffffff;fontSize=13;" value="banner_avail" vertex="1"><mxGeometry x="654" y="500" width="210" height="64" as="geometry"/></mxCell><mxCell id="t_banner_avail_c0" parent="t_banner_avail" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;fontStyle=1;" value="PK,FKbanner_id  NUMBER" vertex="1"><mxGeometry y="28" width="210" height="18" as="geometry"/></mxCell><mxCell id="t_banner_avail_c1" parent="t_banner_avail" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;fontFamily=Courier New;fontSize=11;whiteSpace=pre;fontStyle=1;" value="PK,FKcharacter_id  NUMBER" vertex="1"><mxGeometry y="46" width="210" height="18" as="geometry"/></mxCell><mxCell id="e_banner_avail" edge="1" parent="1" source="t_banner" style="endArrow=ERmany;startArrow=ERmandOne;endFill=0;startFill=0;html=1;fontSize=10;strokeColor=#555555;rounded=0;" target="t_banner_avail" value="출현 목록"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e_character_avail" edge="1" parent="1" source="t_game_character" style="endArrow=ERmany;startArrow=ERmandOne;endFill=0;startFill=0;html=1;fontSize=10;strokeColor=#555555;rounded=0;" target="t_banner_avail" value=""><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e_server_import" edge="1" parent="1" source="t_server" style="endArrow=ERmany;startArrow=ERmandOne;endFill=0;startFill=0;html=1;fontSize=10;strokeColor=#555555;rounded=0;" target="t_import_item" value=""><mxGeometry relative="1" as="geometry"/></mxCell></root>
     </mxGraphModel>
   </diagram>
 </mxfile>

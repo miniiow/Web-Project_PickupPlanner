@@ -4,8 +4,8 @@
 - 테이블 목록 : [테이블_도출.md](테이블_도출.md)
 - 컬럼 상세 : [테이블_정의서.md](테이블_정의서.md)
 - 관련 이슈 : #6
-- 현재 버전 : v0.1
-- 변경 내용 : v0.1 - ERD 작성
+- 현재 버전 : v0.2
+- 변경 내용 : v0.1 - ERD 작성 / v0.2 - 배너 출현 목록(`banner_avail`), 가져오기 항목의 서버 연결 추가
 - 대상 DB : Oracle (요구사항명세_비기능.md의 개발 환경 기준)
 
 ```mermaid
@@ -41,6 +41,8 @@ erDiagram
     server ||--o{ banner_schedule : ""
     banner ||--o{ banner_pickup : "픽업"
     game_character ||--o{ banner_pickup : ""
+    banner ||--o{ banner_avail : "출현 목록"
+    game_character ||--o{ banner_avail : ""
 
     game_event ||--o{ event_schedule : ""
     game_event ||--o{ event_reward : ""
@@ -69,4 +71,5 @@ erDiagram
     banner ||--o{ plan : "목표 배너"
 
     import_batch ||--o{ import_item : ""
+    server ||--o{ import_item : ""
 ```

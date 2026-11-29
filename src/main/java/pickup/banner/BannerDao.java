@@ -1,0 +1,38 @@
+package pickup.banner;
+
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+
+import pickup.banner.character.CharacterInfo;
+import pickup.rule.RuleRate;
+
+/** 배너, 배너 일정, 픽업, 출현 목록 조회 */
+public interface BannerDao {
+
+	int countBanners(BannerSearch search, LocalDateTime now);
+
+	/** 시작일이 늦은 배너부터 */
+	List<BannerSummary> findBanners(BannerSearch search, LocalDateTime now, int offset, int size);
+
+	/** 배너별 픽업 캐릭터. 높은 등급, 정해 둔 순서대로 */
+	Map<Long, List<CharacterInfo>> findPickups(Collection<Long> bannerIds);
+
+	/** 사용자 화면에 보이는 배너만 찾는다. 없으면 null */
+	BannerDetail findBanner(long bannerId);
+
+	/** 기준 서버 일정을 먼저 놓는다. */
+	List<BannerSchedule> findSchedules(long bannerId);
+
+	/** 높은 등급부터 */
+	List<RuleRate> findRuleRates(long ruleId);
+
+	boolean hasAvailList(long bannerId);
+
+	/** 배너별 출현 목록(banner_avail). 픽업 캐릭터도 들어 있다. */
+	List<CharacterInfo> findAvailCharacters(long bannerId);
+
+	/** 배너 종류의 기본 출현 풀(character_pool) */
+	List<CharacterInfo> findPoolCharacters(long gameId, String poolCode);
+}

@@ -1,0 +1,1 @@
+<%-- 사용 전 st 에 상태 값(ACTIVE, PENDING, INACTIVE)을 넣는다 --%><c:choose><c:when test="${st == 'ACTIVE'}">공개</c:when><c:when test="${st == 'PENDING'}">확인 대기</c:when><c:when test="${st == 'INACTIVE'}">사용 안 함</c:when><c:otherwise><c:out value="${st}"/></c:otherwise></c:choose>

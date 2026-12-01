@@ -3,7 +3,7 @@ package pickup.gacha;
 import java.util.List;
 import java.util.Set;
 
-import pickup.banner.character.CharacterInfo;
+import pickup.banner.character.CharacterVO;
 import pickup.common.util.NameCount;
 import pickup.gacha.engine.BannerProgress;
 import pickup.gacha.engine.GachaState;
@@ -21,7 +21,7 @@ public interface SimulatorService {
 	CurrencySetup getCurrencySetup(long gameId);
 
 	/** 배너의 모든 픽업 캐릭터. 높은 등급부터 */
-	List<CharacterInfo> allPickups(SimBanner banner);
+	List<CharacterVO> allPickups(SimBanner banner);
 
 	/**
 	 * 시작 상태를 확인하고 적용한다(F-12). 잘못된 값이면 적용하지 않고 이유를 돌려준다.

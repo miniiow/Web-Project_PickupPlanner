@@ -21,7 +21,7 @@ public class CurrencyOracleDao implements CurrencyDao {
 				ps.setLong(1, gameId);
 				try (ResultSet rs = ps.executeQuery()) {
 					while (rs.next()) {
-						setup.getCurrencies().add(new Currency(rs.getLong("currency_id"), rs.getString("code"),
+						setup.getCurrencies().add(new CurrencyVO(rs.getLong("currency_id"), rs.getString("code"),
 								rs.getString("name"), rs.getInt("sort_order")));
 					}
 				}

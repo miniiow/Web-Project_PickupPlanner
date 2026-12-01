@@ -7,7 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-import pickup.banner.character.CharacterInfo;
+import pickup.banner.character.CharacterVO;
 
 /**
  * 배너 하나에서의 진행 상태. 보장 판정에 쓴다.
@@ -79,7 +79,7 @@ public class BannerProgress implements Serializable {
 		return obtainedCharacters;
 	}
 
-	void recordCharacter(CharacterInfo character, boolean pickup, int pullNo) {
+	void recordCharacter(CharacterVO character, boolean pickup, int pullNo) {
 		getObtainedCharacters().computeIfAbsent(character.getId(), id -> new ObtainedCharacter(character, pickup, pullNo))
 				.add(character, pickup);
 	}

@@ -5,7 +5,7 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import pickup.banner.character.CharacterInfo;
+import pickup.banner.character.CharacterVO;
 import pickup.common.util.Option;
 
 /** 관리자 배너 관리(F-43, F-44, F-61)용 조회·저장 */
@@ -14,7 +14,7 @@ public interface BannerAdminDao {
 	int countBanners(long gameId, String status, String keyword);
 
 	/** 기준 서버 일정의 시작일이 늦은 배너부터. 기준 서버 일정이 없는 배너는 뒤에 */
-	List<AdminBannerRow> findBanners(long gameId, long baseServerId, String status, String keyword, int offset, int size);
+	List<AdminBannerVO> findBanners(long gameId, long baseServerId, String status, String keyword, int offset, int size);
 
 	/** 배너 기본 정보와 일정. schedules 에는 서버별 빈 칸이 미리 들어 있어야 한다. 없는 배너이면 false */
 	boolean loadForm(long bannerId, BannerForm form);
@@ -41,7 +41,7 @@ public interface BannerAdminDao {
 	/** 입력 칸의 자동 완성용 이름 목록 */
 	List<String> findCharacterNames(long gameId);
 
-	List<CharacterInfo> findPickups(long bannerId);
+	List<CharacterVO> findPickups(long bannerId);
 
 	/** 이미 있는 픽업이면 SQLIntegrityConstraintViolationException */
 	void addPickup(long bannerId, long characterId, BigDecimal weight, int sortOrder) throws SQLException;

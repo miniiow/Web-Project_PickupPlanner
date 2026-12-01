@@ -14,7 +14,7 @@
 </c:when>
 <c:otherwise>
 
-<form class="panel search-form" method="get" action="${ctx}/admin/banners">
+<form class="panel search-form" method="get" action="${ctx}/admin/banner/list.do">
 	<div class="field">
 		<label for="game">게임</label>
 		<select id="game" name="game" onchange="this.form.submit()">
@@ -40,7 +40,7 @@
 		<button type="submit" class="button">찾기</button>
 	</div>
 	<div class="field field-button">
-		<c:url var="newUrl" value="/admin/banners/edit"><c:param name="game" value="${game.id}"/></c:url>
+		<c:url var="newUrl" value="/admin/banner/form.do"><c:param name="game" value="${game.id}"/></c:url>
 		<a class="button ghost" href="${newUrl}">새 배너</a>
 	</div>
 </form>
@@ -53,7 +53,7 @@
 	</thead>
 	<tbody>
 	<c:forEach var="b" items="${result.items}">
-		<c:url var="editUrl" value="/admin/banners/edit"><c:param name="id" value="${b.id}"/></c:url>
+		<c:url var="editUrl" value="/admin/banner/form.do"><c:param name="id" value="${b.id}"/></c:url>
 		<tr>
 			<td><a href="${editUrl}"><c:out value="${b.name}"/></a></td>
 			<td><c:out value="${b.typeName}"/></td>
@@ -81,7 +81,7 @@
 
 <c:if test="${result.totalPages > 1}">
 	<nav class="pager">
-		<c:url var="pageBase" value="/admin/banners">
+		<c:url var="pageBase" value="/admin/banner/list.do">
 			<c:param name="game" value="${game.id}"/>
 			<c:param name="status" value="${status}"/>
 			<c:param name="q" value="${keyword}"/>

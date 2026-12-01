@@ -10,28 +10,25 @@
 <body>
 <header class="site-header">
 	<div class="container header-inner">
-		<a class="logo" href="${pageContext.request.contextPath}/banners">픽업 플래너</a>
+		<a class="logo" href="${pageContext.request.contextPath}/banner/list.do">픽업 플래너</a>
 		<nav class="site-nav">
-			<a href="${pageContext.request.contextPath}/banners">배너 목록</a>
+			<a href="${pageContext.request.contextPath}/banner/list.do">배너 목록</a>
 			<c:if test="${sessionScope.loginMember.admin}">
-				<a href="${pageContext.request.contextPath}/admin/banners">배너 관리</a>
-				<a href="${pageContext.request.contextPath}/admin/imports">가져오기</a>
-				<a href="${pageContext.request.contextPath}/admin/rules">규칙</a>
-				<a href="${pageContext.request.contextPath}/admin/games">게임 설정</a>
-				<a href="${pageContext.request.contextPath}/admin/images">이미지</a>
+				<a href="${pageContext.request.contextPath}/admin/banner/list.do">배너 관리</a>
+				<a href="${pageContext.request.contextPath}/admin/import/list.do">가져오기</a>
+				<a href="${pageContext.request.contextPath}/admin/rule/list.do">규칙</a>
+				<a href="${pageContext.request.contextPath}/admin/game/list.do">게임 설정</a>
+				<a href="${pageContext.request.contextPath}/admin/image/list.do">이미지</a>
 			</c:if>
 		</nav>
 		<div class="site-user">
 			<c:choose>
 				<c:when test="${not empty sessionScope.loginMember}">
 					<span><c:out value="${sessionScope.loginMember.name}"/></span>
-					<form method="post" action="${pageContext.request.contextPath}/logout" class="inline-form">
-						<input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
-						<button type="submit" class="link-button">로그아웃</button>
-					</form>
+					<a href="${pageContext.request.contextPath}/member/logout.do">로그아웃</a>
 				</c:when>
 				<c:otherwise>
-					<a href="${pageContext.request.contextPath}/login">로그인</a>
+					<a href="${pageContext.request.contextPath}/member/login.do">로그인</a>
 				</c:otherwise>
 			</c:choose>
 		</div>

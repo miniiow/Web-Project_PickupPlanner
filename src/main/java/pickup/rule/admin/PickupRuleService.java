@@ -13,7 +13,7 @@ import pickup.game.admin.GameSettingDao;
 import pickup.game.admin.GameSettingOracleDao;
 import pickup.game.admin.SettingRows.PityGroupRow;
 import pickup.game.admin.SettingRows.RarityRow;
-import pickup.rule.RuleGuarantee;
+import pickup.rule.RuleGuaranteeVO;
 
 /** {@link RuleService} 의 기본 구현 */
 public class PickupRuleService implements RuleService {
@@ -40,8 +40,8 @@ public class PickupRuleService implements RuleService {
 	}
 
 	@Override
-	public List<RuleGuarantee.Kind> getKinds() {
-		return List.of(RuleGuarantee.Kind.values());
+	public List<RuleGuaranteeVO.Kind> getKinds() {
+		return List.of(RuleGuaranteeVO.Kind.values());
 	}
 
 	@Override
@@ -145,9 +145,9 @@ public class PickupRuleService implements RuleService {
 			if (g.isBlank()) {
 				continue;
 			}
-			RuleGuarantee.Kind kind;
+			RuleGuaranteeVO.Kind kind;
 			try {
-				kind = RuleGuarantee.Kind.valueOf(g.getKind());
+				kind = RuleGuaranteeVO.Kind.valueOf(g.getKind());
 			} catch (IllegalArgumentException e) {
 				return Result.fail("보장 " + lineNo + "번째 줄의 종류를 골라 주세요.");
 			}

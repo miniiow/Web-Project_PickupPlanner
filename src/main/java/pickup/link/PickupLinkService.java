@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 import jakarta.servlet.ServletContext;
 
 import pickup.common.util.Json;
-import pickup.game.Game;
+import pickup.game.GameVO;
 import pickup.game.admin.GameSettingDao;
 import pickup.game.admin.GameSettingOracleDao;
 import pickup.game.admin.SettingRows.CurrencyRow;
@@ -30,7 +30,7 @@ public class PickupLinkService implements LinkService {
 	private final GameSettingDao gameDao = new GameSettingOracleDao();
 
 	@Override
-	public Setup setup(ServletContext context, Game game) {
+	public Setup setup(ServletContext context, GameVO game) {
 		try {
 			SourceConfig config = SourceConfig.load(context, game.getCode());
 			if (config == null || config.linkUrl() == null || config.linkServer().isEmpty()) {

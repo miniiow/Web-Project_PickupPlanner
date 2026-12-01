@@ -3,8 +3,8 @@ package pickup.banner.admin;
 import java.math.BigDecimal;
 import java.util.List;
 
-import pickup.banner.BannerType;
-import pickup.banner.character.CharacterInfo;
+import pickup.banner.BannerTypeVO;
+import pickup.banner.character.CharacterVO;
 import pickup.common.util.Option;
 import pickup.common.util.PageResult;
 
@@ -20,7 +20,7 @@ public interface BannerAdminService {
 		}
 	}
 
-	PageResult<AdminBannerRow> searchBanners(long gameId, String status, String keyword, int page);
+	PageResult<AdminBannerVO> searchBanners(long gameId, String status, String keyword, int page);
 
 	/** 서버별 빈 일정 칸을 둔 새 폼 */
 	BannerForm newForm(long gameId);
@@ -28,13 +28,13 @@ public interface BannerAdminService {
 	/** 저장된 배너의 폼. 없으면 null */
 	BannerForm loadForm(long bannerId);
 
-	List<BannerType> getTypes(long gameId);
+	List<BannerTypeVO> getTypes(long gameId);
 
 	List<Option> getRules(long gameId);
 
 	Result saveBanner(BannerForm form);
 
-	List<CharacterInfo> getPickups(long bannerId);
+	List<CharacterVO> getPickups(long bannerId);
 
 	List<String> getCharacterNames(long gameId);
 
@@ -44,7 +44,7 @@ public interface BannerAdminService {
 
 	Result removePickup(long bannerId, long characterId);
 
-	List<CharacterInfo> getAvail(long bannerId);
+	List<CharacterVO> getAvail(long bannerId);
 
 	List<Option> getCopySources(long gameId, long exceptBannerId);
 

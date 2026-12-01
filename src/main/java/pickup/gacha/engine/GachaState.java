@@ -5,10 +5,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 
-import pickup.banner.character.CharacterInfo;
-import pickup.banner.character.RarityGroup;
-import pickup.rule.GachaRule;
-import pickup.rule.RuleGuarantee;
+import pickup.banner.character.CharacterVO;
+import pickup.banner.character.RarityGroupVO;
+import pickup.rule.GachaRuleVO;
+import pickup.rule.RuleGuaranteeVO;
 
 /**
  * 한 사용자의 뽑기 상태. 비회원은 세션에 둔다(F-15).
@@ -22,16 +22,16 @@ public class GachaState implements Serializable {
 	private final HashMap<Long, BannerProgress> progresses = new HashMap<>();
 
 	/** 천장 횟수를 셀 열쇠. GROUP 이면 묶음, BANNER 이면 배너 */
-	public static String pityKey(GachaRule rule, long bannerId) {
+	public static String pityKey(GachaRuleVO rule, long bannerId) {
 		return rule.isGroupScope() ? "G" + rule.getPityGroupId() : "B" + bannerId;
 	}
 
 	/** 천장 등급을 연속으로 못 뽑은 횟수 */
-	public int getMissCount(GachaRule rule, long bannerId) {
+	public int getMissCount(GachaRuleVO rule, long bannerId) {
 		return missCounts.getOrDefault(pityKey(rule, bannerId), 0);
 	}
 
-	public void setMissCount(GachaRule rule, long bannerId, int count) {
+	public void setMissCount(GachaRuleVO rule, long bannerId, int count) {
 		missCounts.put(pityKey(rule, bannerId), Math.max(0, count));
 	}
 
@@ -40,7 +40,7 @@ public class GachaState implements Serializable {
 	}
 
 	/** 배너 진행을 지운다. 천장 횟수는 GROUP 범위이면 다른 배너와 함께 쓰므로 그대로 둔다. */
-	public void resetBanner(GachaRule rule, long bannerId) {
+	public void resetBanner(GachaRuleVO rule, long bannerId) {
 		progresses.remove(bannerId);
 		if (!rule.isGroupScope()) {
 			missCounts.remove(pityKey(rule, bannerId));
@@ -55,14 +55,14 @@ public class GachaState implements Serializable {
 	 * @param obtainedPickups 이 배너에서 이미 얻은 픽업 캐릭터
 	 * @param groups 배너의 등급별 캐릭터(보장 대상 등급의 픽업을 찾을 때 쓴다)
 	 */
-	public void applyStart(GachaRule rule, long bannerId, int missCount, int pullCount,
-			Set<Long> obtainedPickups, List<RarityGroup> groups) {
+	public void applyStart(GachaRuleVO rule, long bannerId, int missCount, int pullCount,
+			Set<Long> obtainedPickups, List<RarityGroupVO> groups) {
 		setMissCount(rule, bannerId, missCount);
 
 		BannerProgress progress = new BannerProgress();
 		progress.setPullCount(pullCount);
 		progress.getObtainedPickups().addAll(obtainedPickups);
-		for (RuleGuarantee g : rule.getGuarantees()) {
+		for (RuleGuaranteeVO g : rule.getGuarantees()) {
 			switch (g.getKind()) {
 				case PICKUP_ONCE -> {
 					if (pullCount >= g.getTriggerCount()) {
@@ -71,9 +71,9 @@ public class GachaState implements Serializable {
 				}
 				case TARGET_REPEAT -> {
 					boolean got = false;
-					for (RarityGroup group : groups) {
+					for (RarityGroupVO group : groups) {
 						if (g.getRarityId() != null && group.getRarityId() == g.getRarityId()) {
-							for (CharacterInfo pickup : group.getPickups()) {
+							for (CharacterVO pickup : group.getPickups()) {
 								got |= obtainedPickups.contains(pickup.getId());
 							}
 						}

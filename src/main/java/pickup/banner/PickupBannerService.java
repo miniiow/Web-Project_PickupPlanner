@@ -10,14 +10,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import pickup.banner.character.CharacterInfo;
-import pickup.banner.character.RarityGroup;
+import pickup.banner.character.CharacterVO;
+import pickup.banner.character.RarityGroupVO;
 import pickup.common.util.PageResult;
-import pickup.game.Game;
 import pickup.game.GameDao;
 import pickup.game.GameOracleDao;
-import pickup.game.Server;
-import pickup.rule.RuleRate;
+import pickup.game.GameVO;
+import pickup.game.ServerVO;
+import pickup.rule.RuleRateVO;
 
 /** {@link BannerService} 의 기본 구현 */
 public class PickupBannerService implements BannerService {
@@ -29,22 +29,22 @@ public class PickupBannerService implements BannerService {
 	private final BannerDao bannerDao = new BannerOracleDao();
 
 	@Override
-	public List<Game> getGames() {
+	public List<GameVO> getGames() {
 		return gameDao.findActiveGames();
 	}
 
 	@Override
-	public List<Server> getServers(long gameId) {
+	public List<ServerVO> getServers(long gameId) {
 		return gameDao.findServers(gameId);
 	}
 
 	@Override
-	public List<BannerType> getBannerTypes(long gameId) {
+	public List<BannerTypeVO> getBannerTypes(long gameId) {
 		return gameDao.findBannerTypes(gameId);
 	}
 
 	@Override
-	public PageResult<BannerSummary> searchBanners(BannerSearch search) {
+	public PageResult<BannerSummaryVO> searchBanners(BannerSearchVO search) {
 		LocalDateTime now = LocalDateTime.now();
 		int total = bannerDao.countBanners(search, now);
 
@@ -52,66 +52,66 @@ public class PickupBannerService implements BannerService {
 		int lastPage = total == 0 ? 1 : (total + PAGE_SIZE - 1) / PAGE_SIZE;
 		int page = Math.min(search.getPage(), lastPage);
 
-		List<BannerSummary> banners = bannerDao.findBanners(search, now, (page - 1) * PAGE_SIZE, PAGE_SIZE);
+		List<BannerSummaryVO> banners = bannerDao.findBanners(search, now, (page - 1) * PAGE_SIZE, PAGE_SIZE);
 		List<Long> ids = new ArrayList<>();
-		for (BannerSummary banner : banners) {
+		for (BannerSummaryVO banner : banners) {
 			ids.add(banner.getId());
 			banner.setPeriod(periodOf(banner, now));
 		}
-		Map<Long, List<CharacterInfo>> pickups = bannerDao.findPickups(ids);
-		for (BannerSummary banner : banners) {
+		Map<Long, List<CharacterVO>> pickups = bannerDao.findPickups(ids);
+		for (BannerSummaryVO banner : banners) {
 			banner.getPickups().addAll(pickups.getOrDefault(banner.getId(), List.of()));
 		}
 		return new PageResult<>(banners, page, PAGE_SIZE, total);
 	}
 
-	private static BannerSummary.Period periodOf(BannerSummary banner, LocalDateTime now) {
+	private static BannerSummaryVO.Period periodOf(BannerSummaryVO banner, LocalDateTime now) {
 		if (banner.getStartAt() != null && now.isBefore(banner.getStartAt())) {
-			return BannerSummary.Period.UPCOMING;
+			return BannerSummaryVO.Period.UPCOMING;
 		}
 		if (banner.getEndAt() != null && now.isAfter(banner.getEndAt())) {
-			return BannerSummary.Period.ENDED;
+			return BannerSummaryVO.Period.ENDED;
 		}
-		return BannerSummary.Period.CURRENT;
+		return BannerSummaryVO.Period.CURRENT;
 	}
 
 	@Override
-	public BannerDetail getBannerDetail(long bannerId) {
-		BannerDetail detail = bannerDao.findBanner(bannerId);
+	public BannerDetailVO getBannerDetail(long bannerId) {
+		BannerDetailVO detail = bannerDao.findBanner(bannerId);
 		if (detail == null) {
 			return null;
 		}
 		detail.getSchedules().addAll(bannerDao.findSchedules(bannerId));
 
-		List<CharacterInfo> pickups = bannerDao.findPickups(List.of(bannerId)).getOrDefault(bannerId, List.of());
-		List<CharacterInfo> candidates;
+		List<CharacterVO> pickups = bannerDao.findPickups(List.of(bannerId)).getOrDefault(bannerId, List.of());
+		List<CharacterVO> candidates;
 		if (bannerDao.hasAvailList(bannerId)) {
-			detail.setAvailSource(BannerDetail.AvailSource.BANNER);
+			detail.setAvailSource(BannerDetailVO.AvailSource.BANNER);
 			candidates = bannerDao.findAvailCharacters(bannerId);
 		} else {
-			detail.setAvailSource(BannerDetail.AvailSource.POOL);
+			detail.setAvailSource(BannerDetailVO.AvailSource.POOL);
 			candidates = bannerDao.findPoolCharacters(detail.getGameId(), detail.getPoolCode());
 		}
 
 		// 규칙에 있는 등급 순서대로 묶음을 만든다.
-		Map<Long, RarityGroup> groups = new LinkedHashMap<>();
-		for (RuleRate rate : bannerDao.findRuleRates(detail.getRuleId())) {
-			groups.put(rate.getRarityId(), new RarityGroup(rate.getRarityId(), rate.getRarityName(),
+		Map<Long, RarityGroupVO> groups = new LinkedHashMap<>();
+		for (RuleRateVO rate : bannerDao.findRuleRates(detail.getRuleId())) {
+			groups.put(rate.getRarityId(), new RarityGroupVO(rate.getRarityId(), rate.getRarityName(),
 					rate.getRankNo(), rate.getBaseRate(), rate.getShareRate()));
 		}
 
 		Set<Long> pickupIds = new HashSet<>();
-		for (CharacterInfo pickup : pickups) {
+		for (CharacterVO pickup : pickups) {
 			pickupIds.add(pickup.getId());
 			groupOf(groups, pickup).getPickups().add(pickup);
 		}
-		for (CharacterInfo candidate : candidates) {
+		for (CharacterVO candidate : candidates) {
 			if (!pickupIds.contains(candidate.getId())) {
 				groupOf(groups, candidate).getOthers().add(candidate);
 			}
 		}
 
-		for (RarityGroup group : groups.values()) {
+		for (RarityGroupVO group : groups.values()) {
 			applyRates(group);
 			if (group.getTotalCount() > 0) {
 				detail.getRarityGroups().add(group);
@@ -123,8 +123,8 @@ public class PickupBannerService implements BannerService {
 	}
 
 	/** 규칙에 없는 등급이면 확률 없는 묶음을 새로 만든다. */
-	private static RarityGroup groupOf(Map<Long, RarityGroup> groups, CharacterInfo character) {
-		return groups.computeIfAbsent(character.getRarityId(), id -> new RarityGroup(id,
+	private static RarityGroupVO groupOf(Map<Long, RarityGroupVO> groups, CharacterVO character) {
+		return groups.computeIfAbsent(character.getRarityId(), id -> new RarityGroupVO(id,
 				character.getRarityName(), character.getRankNo(), null, null));
 	}
 
@@ -134,13 +134,13 @@ public class PickupBannerService implements BannerService {
 	 * 나머지 캐릭터들은 남은 확률을 똑같이 나눈다.
 	 * 픽업이 아닌 캐릭터가 없으면 픽업 캐릭터가 등급 확률 전부를 나눈다.
 	 */
-	static void applyRates(RarityGroup group) {
+	static void applyRates(RarityGroupVO group) {
 		BigDecimal base = group.getBaseRate();
 		if (base == null || group.getTotalCount() == 0) {
 			return;
 		}
-		List<CharacterInfo> pickups = group.getPickups();
-		List<CharacterInfo> others = group.getOthers();
+		List<CharacterVO> pickups = group.getPickups();
+		List<CharacterVO> others = group.getOthers();
 
 		BigDecimal pickupTotal;
 		if (pickups.isEmpty()) {
@@ -154,10 +154,10 @@ public class PickupBannerService implements BannerService {
 
 		if (!pickups.isEmpty()) {
 			BigDecimal weightSum = BigDecimal.ZERO;
-			for (CharacterInfo pickup : pickups) {
+			for (CharacterVO pickup : pickups) {
 				weightSum = weightSum.add(pickup.getWeight());
 			}
-			for (CharacterInfo pickup : pickups) {
+			for (CharacterVO pickup : pickups) {
 				pickup.setRate(pickupTotal.multiply(pickup.getWeight())
 						.divide(weightSum, RATE_SCALE, RoundingMode.HALF_UP));
 			}
@@ -165,7 +165,7 @@ public class PickupBannerService implements BannerService {
 		if (!others.isEmpty()) {
 			BigDecimal each = base.subtract(pickupTotal)
 					.divide(BigDecimal.valueOf(others.size()), RATE_SCALE, RoundingMode.HALF_UP);
-			for (CharacterInfo other : others) {
+			for (CharacterVO other : others) {
 				other.setRate(each);
 			}
 		}

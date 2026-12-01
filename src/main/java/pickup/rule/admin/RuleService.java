@@ -4,7 +4,7 @@ import java.util.List;
 
 import pickup.game.admin.SettingRows.PityGroupRow;
 import pickup.game.admin.SettingRows.RarityRow;
-import pickup.rule.RuleGuarantee;
+import pickup.rule.RuleGuaranteeVO;
 
 /**
  * 확률·천장 규칙 등록·수정(F-45). 저장한 규칙은 시뮬레이터(F-10, F-11)와 출현 목록 확률(F-60)에 바로 쓰인다.
@@ -26,7 +26,7 @@ public interface RuleService {
 
 	List<PityGroupRow> getPityGroups(long gameId);
 
-	List<RuleGuarantee.Kind> getKinds();
+	List<RuleGuaranteeVO.Kind> getKinds();
 
 	/** 게임의 등급마다 빈 확률 줄을 둔 새 폼 */
 	RuleForm newForm(long gameId);

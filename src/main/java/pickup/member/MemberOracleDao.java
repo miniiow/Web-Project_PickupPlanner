@@ -21,7 +21,7 @@ public class MemberOracleDao implements MemberDao {
 				if (!rs.next()) {
 					return null;
 				}
-				return new Account(new LoginMember(rs.getLong("member_id"), rs.getString("login_id"),
+				return new Account(new MemberVO(rs.getLong("member_id"), rs.getString("login_id"),
 						rs.getString("name"), rs.getString("role")), rs.getString("password_hash"));
 			}
 		} catch (SQLException e) {

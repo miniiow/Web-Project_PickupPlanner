@@ -3,7 +3,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="walletMode" value="${mode == 'WALLET'}"/>
 
-<c:url var="detailUrl" value="/banners/detail"><c:param name="id" value="${banner.id}"/></c:url>
+<c:url var="detailUrl" value="/banner/detail.do"><c:param name="id" value="${banner.id}"/></c:url>
 <p class="back-link"><a href="${detailUrl}">← 배너 출현 목록</a></p>
 
 <section class="panel">
@@ -70,9 +70,8 @@
 		<section class="panel">
 			<details>
 				<summary class="section-title">시작 상태 정하기</summary>
-				<form method="post" action="${ctx}/simulator" class="stack-form">
+				<form method="post" action="${ctx}/gacha/start.do" class="stack-form">
 					<input type="hidden" name="banner" value="${banner.id}">
-					<input type="hidden" name="action" value="start">
 					<label>지금 천장 횟수 <span class="hint">(<c:out value="${sim.pityRarityName}"/> 없이 뽑은 횟수, 0~${maxMiss})</span>
 						<input type="number" name="miss" min="0" max="${maxMiss}" step="1" value="${missCount}" required>
 					</label>
@@ -97,9 +96,8 @@
 
 	<section class="panel sim-actions">
 		<%-- 뽑기 방식 (F-13 자유 뽑기, F-14 내 재화로 뽑기) --%>
-		<form method="post" action="${ctx}/simulator" class="mode-tabs">
+		<form method="post" action="${ctx}/gacha/mode.do" class="mode-tabs">
 			<input type="hidden" name="banner" value="${banner.id}">
-			<input type="hidden" name="action" value="mode">
 			<button type="submit" name="mode" value="FREE" class="tab ${walletMode ? '' : 'active'}">자유 뽑기</button>
 			<button type="submit" name="mode" value="WALLET" class="tab ${walletMode ? 'active' : ''}">내 재화로 뽑기</button>
 		</form>
@@ -109,9 +107,8 @@
 			<p class="message">이 게임은 뽑기 비용이 등록되지 않아 내 재화로 뽑을 수 없습니다.</p>
 		</c:when>
 		<c:when test="${walletMode}">
-			<form method="post" action="${ctx}/simulator" class="wallet-form">
+			<form method="post" action="${ctx}/gacha/wallet.do" class="wallet-form">
 				<input type="hidden" name="banner" value="${banner.id}">
-				<input type="hidden" name="action" value="wallet">
 				<c:forEach var="cur" items="${currencySetup.currencies}">
 					<label><c:out value="${cur.name}"/>
 						<input type="number" name="cur_${cur.id}" min="0" step="1"
@@ -127,7 +124,7 @@
 				</c:choose>
 				<span class="hint">뽑기 전용 재화부터 쓰고, 모자라면 환산 비율대로 필요한 만큼만 바꿉니다.</span>
 			</p>
-			<c:url var="linkUrl" value="/link"><c:param name="banner" value="${banner.id}"/></c:url>
+			<c:url var="linkUrl" value="/link/form.do"><c:param name="banner" value="${banner.id}"/></c:url>
 			<p class="hint"><a href="${linkUrl}">게임 계정에서 보유 재화 가져오기</a> <span class="badge expected">실험적</span></p>
 		</c:when>
 		<c:otherwise>
@@ -135,15 +132,15 @@
 		</c:otherwise>
 		</c:choose>
 
-		<form method="post" action="${ctx}/simulator" class="pull-buttons">
+		<form method="post" action="${ctx}/gacha/pull.do" class="pull-buttons">
 			<input type="hidden" name="banner" value="${banner.id}">
-			<button type="submit" name="action" value="pull1" class="button big">1회 뽑기</button>
-			<button type="submit" name="action" value="pull10" class="button big">10회 뽑기</button>
+			<button type="submit" name="times" value="1" class="button big">1회 뽑기</button>
+			<button type="submit" name="times" value="10" class="button big">10회 뽑기</button>
 		</form>
-		<form method="post" action="${ctx}/simulator" class="reset-form"
+		<form method="post" action="${ctx}/gacha/reset.do" class="reset-form"
 			onsubmit="return confirm('이 배너의 뽑기 진행을 지울까요?');">
 			<input type="hidden" name="banner" value="${banner.id}">
-			<button type="submit" name="action" value="reset" class="button ghost">처음부터</button>
+			<button type="submit" class="button ghost">처음부터</button>
 		</form>
 		<p class="hint">로그인하지 않으면 뽑기 상태와 입력한 재화는 브라우저를 닫을 때까지만 유지됩니다.</p>
 
@@ -153,7 +150,7 @@
 				<c:forEach var="r" items="${lastResults}">
 					<li class="result-card rank-${r.rankNo} ${r.top ? 'top' : ''}">
 						<c:choose>
-							<c:when test="${not empty r.imagePath}"><c:set var="imgSrc" value="${ctx}/images/${r.imagePath}"/></c:when>
+							<c:when test="${not empty r.imagePath}"><c:set var="imgSrc" value="${ctx}/image/view.do?path=${r.imagePath}"/></c:when>
 							<c:otherwise><c:set var="imgSrc" value="${ctx}/img/no-image.svg"/></c:otherwise>
 						</c:choose>
 						<img class="result-img" src="${imgSrc}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${ctx}/img/no-image.svg'">
@@ -182,7 +179,7 @@
 				<c:forEach var="oc" items="${og.characters()}">
 					<li class="obtained-card rank-${oc.rankNo} ${oc.pickup ? 'pickup' : ''}">
 						<c:choose>
-							<c:when test="${not empty oc.imagePath}"><c:set var="ocImg" value="${ctx}/images/${oc.imagePath}"/></c:when>
+							<c:when test="${not empty oc.imagePath}"><c:set var="ocImg" value="${ctx}/image/view.do?path=${oc.imagePath}"/></c:when>
 							<c:otherwise><c:set var="ocImg" value="${ctx}/img/no-image.svg"/></c:otherwise>
 						</c:choose>
 						<img src="${ocImg}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${ctx}/img/no-image.svg'">

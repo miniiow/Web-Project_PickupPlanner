@@ -5,7 +5,7 @@ import java.util.List;
 import jakarta.servlet.ServletContext;
 
 import pickup.common.util.Option;
-import pickup.game.Game;
+import pickup.game.GameVO;
 
 /** 이미지 등록(F-54): 캐릭터, 배너, 재화, 게임에 이미지 파일을 연결한다. */
 public interface ImageService {
@@ -14,7 +14,7 @@ public interface ImageService {
 	}
 
 	/** 설정 파일에 적힌 캐릭터 이미지 주소 틀. 없으면 빈 목록 */
-	List<String> getCharacterImageSources(ServletContext context, Game game);
+	List<String> getCharacterImageSources(ServletContext context, GameVO game);
 
 	/** 이미지가 있는 캐릭터 수 */
 	int countCharactersWithImage(long gameId);
@@ -25,7 +25,7 @@ public interface ImageService {
 	 * @param onlyMissing 이미지가 없는 캐릭터만
 	 * @param limit 최대 몇 명까지(시험용). null 이면 전부
 	 */
-	Result importCharacterImages(ServletContext context, Game game, boolean onlyMissing, Integer limit);
+	Result importCharacterImages(ServletContext context, GameVO game, boolean onlyMissing, Integer limit);
 
 	List<ImageDao.ImageRow> getImages(long gameId);
 

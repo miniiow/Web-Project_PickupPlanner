@@ -3,16 +3,15 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="csrf" value="${sessionScope.csrfToken}"/>
 
-<p class="back-link"><a href="${ctx}/admin/rules?game=${form.gameId}">← 규칙 관리</a></p>
+<p class="back-link"><a href="${ctx}/admin/rule/list.do?game=${form.gameId}">← 규칙 관리</a></p>
 <h1 class="page-title">${form['new'] ? '규칙 등록' : '규칙 수정'}</h1>
 
 <c:if test="${not empty flash}">
 	<section class="panel ${flashError ? 'form-error' : 'notice'}"><c:out value="${flash}"/></section>
 </c:if>
 
-<form method="post" action="${ctx}/admin/rules" class="panel admin-form">
+<form method="post" action="${ctx}/admin/rule/save.do" class="panel admin-form">
 	<input type="hidden" name="_csrf" value="${csrf}">
-	<input type="hidden" name="action" value="save">
 	<input type="hidden" name="game" value="${form.gameId}">
 	<c:if test="${!form['new']}"><input type="hidden" name="id" value="${form.id}"></c:if>
 
@@ -115,10 +114,9 @@
 </form>
 
 <c:if test="${!form['new']}">
-	<form method="post" action="${ctx}/admin/rules" class="panel inline-form"
+	<form method="post" action="${ctx}/admin/rule/delete.do" class="panel inline-form"
 		onsubmit="return confirm('이 규칙을 지울까요? 배너나 배너 종류가 쓰고 있으면 지워지지 않습니다.');">
 		<input type="hidden" name="_csrf" value="${csrf}">
-		<input type="hidden" name="action" value="delete">
 		<input type="hidden" name="game" value="${form.gameId}">
 		<input type="hidden" name="id" value="${form.id}">
 		<button type="submit" class="button ghost small">규칙 지우기</button>

@@ -14,7 +14,7 @@
 </c:when>
 <c:otherwise>
 
-<form class="panel search-form" method="get" action="${ctx}/admin/rules">
+<form class="panel search-form" method="get" action="${ctx}/admin/rule/list.do">
 	<div class="field">
 		<label for="game">게임</label>
 		<select id="game" name="game" onchange="this.form.submit()">
@@ -24,7 +24,7 @@
 		</select>
 	</div>
 	<div class="field field-button">
-		<a class="button ghost" href="${ctx}/admin/rules?game=${game.id}&amp;new=1">새 규칙</a>
+		<a class="button ghost" href="${ctx}/admin/rule/form.do?game=${game.id}">새 규칙</a>
 	</div>
 </form>
 
@@ -35,7 +35,7 @@
 	<tbody>
 	<c:forEach var="r" items="${rules}">
 		<tr>
-			<td><a href="${ctx}/admin/rules?id=${r.id()}"><c:out value="${r.name()}"/></a></td>
+			<td><a href="${ctx}/admin/rule/form.do?id=${r.id()}"><c:out value="${r.name()}"/></a></td>
 			<td>${r.pityScope() == 'GROUP' ? '묶음 공유' : '배너별'}<c:if test="${not empty r.groupName()}"> <span class="hint">(<c:out value="${r.groupName()}"/>)</span></c:if></td>
 			<td><c:out value="${r.pityRarityName()}"/> ${r.pityStartCount()}회 뒤 +${r.stepText()}%</td>
 			<td class="${r.rateOk() ? '' : 'form-error'}">${r.rateSumText()}%</td>
@@ -50,7 +50,7 @@
 	</c:if>
 	</tbody>
 </table>
-<p class="hint">배너 종류의 기본 규칙은 <a href="${ctx}/admin/games?id=${game.id}#type">게임 설정 → 배너 종류</a>에서 고릅니다.</p>
+<p class="hint">배너 종류의 기본 규칙은 <a href="${ctx}/admin/game/list.do?id=${game.id}#type">게임 설정 → 배너 종류</a>에서 고릅니다.</p>
 
 </c:otherwise>
 </c:choose>

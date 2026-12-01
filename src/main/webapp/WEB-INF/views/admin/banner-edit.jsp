@@ -3,7 +3,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="csrf" value="${sessionScope.csrfToken}"/>
 
-<c:url var="listUrl" value="/admin/banners"><c:param name="game" value="${form.gameId}"/></c:url>
+<c:url var="listUrl" value="/admin/banner/list.do"><c:param name="game" value="${form.gameId}"/></c:url>
 <p class="back-link"><a href="${listUrl}">← 배너 관리</a></p>
 <h1 class="page-title">${form['new'] ? '배너 등록' : '배너 수정'}</h1>
 
@@ -12,7 +12,7 @@
 </c:if>
 
 <%-- 배너 정보와 서버별 일정 (F-43) --%>
-<form method="post" action="${ctx}/admin/banners/edit" class="panel admin-form">
+<form method="post" action="${ctx}/admin/banner/save.do" class="panel admin-form">
 	<input type="hidden" name="_csrf" value="${csrf}">
 	<input type="hidden" name="game" value="${form.gameId}">
 	<c:if test="${!form['new']}"><input type="hidden" name="id" value="${form.id}"></c:if>
@@ -67,7 +67,7 @@
 	</table>
 	<button type="submit" class="button">저장</button>
 	<c:if test="${!form['new']}">
-		<c:url var="viewUrl" value="/banners/detail"><c:param name="id" value="${form.id}"/></c:url>
+		<c:url var="viewUrl" value="/banner/detail.do"><c:param name="id" value="${form.id}"/></c:url>
 		<a class="button ghost" href="${viewUrl}">사용자 화면에서 보기</a>
 		<span class="hint">공개 상태일 때만 보입니다.</span>
 	</c:if>
@@ -90,35 +90,35 @@
 				<td><c:out value="${p.rarityName}"/></td>
 				<td><c:out value="${p.name}"/><c:if test="${!p.released}"> <span class="tag-unreleased">한국 미출시</span></c:if></td>
 				<td colspan="2">
-					<form method="post" action="${ctx}/admin/banners/items" class="inline-form">
+					<form method="post" action="${ctx}/admin/banner/pickupUpdate.do" class="inline-form">
 						<input type="hidden" name="_csrf" value="${csrf}">
 						<input type="hidden" name="banner" value="${form.id}">
 						<input type="hidden" name="character" value="${p.id}">
 						<input type="number" name="weight" min="0.01" max="100" step="0.01" value="${p.weight}" class="short">
 						<input type="number" name="order" step="1" value="${p.sortOrder}" class="short">
-						<button type="submit" name="action" value="pickupUpdate" class="button ghost small">수정</button>
+						<button type="submit" class="button ghost small">수정</button>
 					</form>
 				</td>
 				<td>
-					<form method="post" action="${ctx}/admin/banners/items" class="inline-form"
+					<form method="post" action="${ctx}/admin/banner/pickupRemove.do" class="inline-form"
 						onsubmit="return confirm('픽업에서 뺄까요?');">
 						<input type="hidden" name="_csrf" value="${csrf}">
 						<input type="hidden" name="banner" value="${form.id}">
 						<input type="hidden" name="character" value="${p.id}">
-						<button type="submit" name="action" value="pickupRemove" class="button ghost small">빼기</button>
+						<button type="submit" class="button ghost small">빼기</button>
 					</form>
 				</td>
 			</tr>
 		</c:forEach>
 		</tbody>
 	</table>
-	<form method="post" action="${ctx}/admin/banners/items" class="inline-form add-form">
+	<form method="post" action="${ctx}/admin/banner/pickupAdd.do" class="inline-form add-form">
 		<input type="hidden" name="_csrf" value="${csrf}">
 		<input type="hidden" name="banner" value="${form.id}">
 		<input type="text" name="name" list="character-names" placeholder="캐릭터 이름" required>
 		<label>비율 <input type="number" name="weight" min="0.01" max="100" step="0.01" value="1" class="short"></label>
 		<label>순서 <input type="number" name="order" step="1" value="${fn:length(pickups) + 1}" class="short"></label>
-		<button type="submit" name="action" value="pickupAdd" class="button small">픽업 추가</button>
+		<button type="submit" class="button small">픽업 추가</button>
 	</form>
 </section>
 
@@ -135,14 +135,14 @@
 	</c:choose>
 
 	<div class="avail-tools">
-		<form method="post" action="${ctx}/admin/banners/items" class="inline-form">
+		<form method="post" action="${ctx}/admin/banner/availAdd.do" class="inline-form">
 			<input type="hidden" name="_csrf" value="${csrf}">
 			<input type="hidden" name="banner" value="${form.id}">
 			<input type="text" name="name" list="character-names" placeholder="캐릭터 이름" required>
-			<button type="submit" name="action" value="availAdd" class="button small">넣기</button>
+			<button type="submit" class="button small">넣기</button>
 		</form>
 		<c:if test="${not empty copySources}">
-			<form method="post" action="${ctx}/admin/banners/items" class="inline-form">
+			<form method="post" action="${ctx}/admin/banner/availCopy.do" class="inline-form">
 				<input type="hidden" name="_csrf" value="${csrf}">
 				<input type="hidden" name="banner" value="${form.id}">
 				<select name="from" required>
@@ -151,21 +151,21 @@
 						<option value="${o.id}"><c:out value="${o.name}"/></option>
 					</c:forEach>
 				</select>
-				<button type="submit" name="action" value="availCopy" class="button small">복사해 오기</button>
+				<button type="submit" class="button small">복사해 오기</button>
 			</form>
 		</c:if>
 		<c:if test="${not empty avail}">
-			<form method="post" action="${ctx}/admin/banners/items" class="inline-form"
+			<form method="post" action="${ctx}/admin/banner/availClear.do" class="inline-form"
 				onsubmit="return confirm('출현 목록을 모두 지울까요? 기본 출현 풀을 쓰게 됩니다.');">
 				<input type="hidden" name="_csrf" value="${csrf}">
 				<input type="hidden" name="banner" value="${form.id}">
-				<button type="submit" name="action" value="availClear" class="button ghost small">모두 지우기</button>
+				<button type="submit" class="button ghost small">모두 지우기</button>
 			</form>
 		</c:if>
 	</div>
 
 	<c:if test="${not empty avail}">
-		<form method="post" action="${ctx}/admin/banners/items">
+		<form method="post" action="${ctx}/admin/banner/availRemove.do">
 			<input type="hidden" name="_csrf" value="${csrf}">
 			<input type="hidden" name="banner" value="${form.id}">
 			<c:set var="prevRank" value="-1"/>
@@ -179,7 +179,7 @@
 				<li><label><input type="checkbox" name="character" value="${ch.id}"> <c:out value="${ch.name}"/></label></li>
 			</c:forEach>
 			</ul>
-			<p><button type="submit" name="action" value="availRemove" class="button ghost small">고른 캐릭터 빼기</button></p>
+			<p><button type="submit" class="button ghost small">고른 캐릭터 빼기</button></p>
 		</form>
 	</c:if>
 </section>

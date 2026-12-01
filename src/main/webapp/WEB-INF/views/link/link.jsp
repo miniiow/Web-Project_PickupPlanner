@@ -2,8 +2,8 @@
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:choose>
-	<c:when test="${not empty bannerId}"><c:url var="backUrl" value="/simulator"><c:param name="banner" value="${bannerId}"/></c:url></c:when>
-	<c:otherwise><c:url var="backUrl" value="/banners"><c:param name="game" value="${game.id}"/></c:url></c:otherwise>
+	<c:when test="${not empty bannerId}"><c:url var="backUrl" value="/gacha/simulator.do"><c:param name="banner" value="${bannerId}"/></c:url></c:when>
+	<c:otherwise><c:url var="backUrl" value="/banner/list.do"><c:param name="game" value="${game.id}"/></c:url></c:otherwise>
 </c:choose>
 <p class="back-link"><a href="${backUrl}">← 돌아가기 (재화 직접 입력)</a></p>
 
@@ -23,8 +23,7 @@
 		<li>연동하지 않아도 재화를 직접 입력해서 모든 기능을 쓸 수 있습니다(F-57).</li>
 	</ul>
 	<c:if test="${!consented}">
-		<form method="post" action="${ctx}/link" class="inline-form">
-			<input type="hidden" name="action" value="consent">
+		<form method="post" action="${ctx}/link/consent.do" class="inline-form">
 			<c:if test="${not empty bannerId}"><input type="hidden" name="banner" value="${bannerId}"></c:if>
 			<input type="hidden" name="game" value="${game.id}">
 			<label><input type="checkbox" name="agree" value="Y" required> 위 내용을 확인했고 위험을 이해합니다.</label>
@@ -42,8 +41,7 @@
 		<section class="panel">
 			<h2 class="section-title">1. 인증 코드 받기</h2>
 			<p class="hint">게임 계정(Yostar)에 연결된 이메일로 인증 코드를 보냅니다.</p>
-			<form method="post" action="${ctx}/link" class="inline-form add-form">
-				<input type="hidden" name="action" value="send">
+			<form method="post" action="${ctx}/link/sendCode.do" class="inline-form add-form">
 				<c:if test="${not empty bannerId}"><input type="hidden" name="banner" value="${bannerId}"></c:if>
 				<input type="hidden" name="game" value="${game.id}">
 				<input type="email" name="email" maxlength="254" placeholder="게임 계정 이메일" autocomplete="email" required value="${fn:escapeXml(codeSentTo)}">
@@ -55,9 +53,8 @@
 			<section class="panel">
 				<h2 class="section-title">2. 인증 코드 입력</h2>
 				<p class="hint"><c:out value="${codeSentTo}"/>로 받은 코드를 입력하면 보유 재화를 가져와 "내 재화로 뽑기"에 채웁니다. 처음에는 30초쯤 걸릴 수 있습니다.</p>
-				<form method="post" action="${ctx}/link" class="inline-form add-form"
+				<form method="post" action="${ctx}/link/fetch.do" class="inline-form add-form"
 					onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').textContent='가져오는 중…';">
-					<input type="hidden" name="action" value="fetch">
 					<c:if test="${not empty bannerId}"><input type="hidden" name="banner" value="${bannerId}"></c:if>
 					<input type="hidden" name="game" value="${game.id}">
 					<input type="hidden" name="email" value="${fn:escapeXml(codeSentTo)}">

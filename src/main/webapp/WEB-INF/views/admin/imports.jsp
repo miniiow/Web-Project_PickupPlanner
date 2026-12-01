@@ -15,7 +15,7 @@
 </c:when>
 <c:otherwise>
 
-<form class="panel search-form" method="get" action="${ctx}/admin/imports">
+<form class="panel search-form" method="get" action="${ctx}/admin/import/list.do">
 	<div class="field">
 		<label for="game">게임</label>
 		<select id="game" name="game" onchange="this.form.submit()">
@@ -31,11 +31,10 @@
 	<h2 class="section-title">가져오기 실행</h2>
 	<p class="hint">공개 게임 데이터에서 배너와 캐릭터를 읽어, 지금 DB와 다른 것만 아래 확인 목록에 넣습니다. 반영하기 전에는 사용자 화면에 나타나지 않습니다.
 		캐릭터 표(각 약 20MB)는 모르는 캐릭터가 있을 때만 받으므로 처음에는 시간이 걸릴 수 있습니다.</p>
-	<form method="post" action="${ctx}/admin/imports" enctype="multipart/form-data" class="stack-form"
+	<form method="post" action="${ctx}/admin/import/run.do" enctype="multipart/form-data" class="stack-form"
 		onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').textContent='가져오는 중…';">
 		<input type="hidden" name="_csrf" value="${csrf}">
 		<input type="hidden" name="game" value="${game.id}">
-		<input type="hidden" name="action" value="run">
 		<details>
 			<summary>자동으로 받지 못할 때: 파일 직접 올리기 (F-50)</summary>
 			<p class="hint">올린 파일은 그 파일을 쓰고, 올리지 않은 것은 설정의 주소에서 받습니다.</p>
@@ -75,15 +74,15 @@
 	<c:otherwise>
 	<p class="hint">반영하면 캐릭터를 먼저 넣고 배너를 넣습니다. 새 배너는 픽업이 있으면 바로 공개하고, 없으면 확인 대기(PENDING)로 만듭니다.
 		중국 서버 배너는 배너 종류에 정한 일수만큼 뒤로 미룬 한국 예상 일정도 만듭니다(표준은 만들지 않음).</p>
-	<form method="post" action="${ctx}/admin/imports" id="items-form">
+	<form method="post" action="${ctx}/admin/import/apply.do" id="items-form">
 		<input type="hidden" name="_csrf" value="${csrf}">
 		<input type="hidden" name="game" value="${game.id}">
 		<div class="avail-tools">
-			<button type="submit" name="action" value="apply" class="button small">고른 항목 반영</button>
-			<button type="submit" name="action" value="exclude" class="button ghost small">고른 항목 제외</button>
-			<button type="submit" name="action" value="applyAll" class="button small"
+			<button type="submit" class="button small">고른 항목 반영</button>
+			<button type="submit" formaction="${ctx}/admin/import/exclude.do" class="button ghost small">고른 항목 제외</button>
+			<button type="submit" name="all" value="Y" class="button small"
 				onclick="return confirm('확인 대기 항목을 모두 반영할까요?');">모두 반영</button>
-			<button type="submit" name="action" value="excludeAll" class="button ghost small"
+			<button type="submit" name="all" value="Y" formaction="${ctx}/admin/import/exclude.do" class="button ghost small"
 				onclick="return confirm('확인 대기 항목을 모두 제외할까요?');">모두 제외</button>
 			<label class="hint"><input type="checkbox" onclick="document.querySelectorAll('#items-form input[name=item]').forEach(c => c.checked = this.checked)"> 모두 고르기</label>
 		</div>

@@ -24,7 +24,7 @@ import pickup.banner.admin.BannerAdminOracleDao;
 import pickup.common.db.DataAccessException;
 import pickup.common.util.Option;
 import pickup.common.web.Params;
-import pickup.game.Game;
+import pickup.game.GameVO;
 import pickup.image.ImageStore;
 import pickup.importer.source.SourceConfig;
 
@@ -143,7 +143,7 @@ public class PickupImageService implements ImageService {
 	}
 
 	@Override
-	public List<String> getCharacterImageSources(ServletContext context, Game game) {
+	public List<String> getCharacterImageSources(ServletContext context, GameVO game) {
 		try {
 			SourceConfig config = SourceConfig.load(context, game.getCode());
 			return config == null ? List.of() : config.imageUrls("character");
@@ -158,7 +158,7 @@ public class PickupImageService implements ImageService {
 	}
 
 	@Override
-	public Result importCharacterImages(ServletContext context, Game game, boolean onlyMissing, Integer limit) {
+	public Result importCharacterImages(ServletContext context, GameVO game, boolean onlyMissing, Integer limit) {
 		List<String> sources = getCharacterImageSources(context, game);
 		if (sources.isEmpty()) {
 			return new Result(false, game.getName() + "은(는) 캐릭터 이미지 주소가 설정에 없습니다(image.character.url.1).");

@@ -6,7 +6,7 @@
 	<c:if test="${not empty loginError}">
 		<p class="form-error"><c:out value="${loginError}"/></p>
 	</c:if>
-	<form method="post" action="${pageContext.request.contextPath}/login" class="stack-form">
+	<form method="post" action="${pageContext.request.contextPath}/member/loginProcess.do" class="stack-form">
 		<c:if test="${not empty next}"><input type="hidden" name="next" value="${fn:escapeXml(next)}"></c:if>
 		<label>아이디
 			<input type="text" name="loginId" maxlength="20" autocomplete="username" required value="${fn:escapeXml(loginId)}">

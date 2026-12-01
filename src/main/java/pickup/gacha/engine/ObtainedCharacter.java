@@ -2,7 +2,7 @@ package pickup.gacha.engine;
 
 import java.io.Serializable;
 
-import pickup.banner.character.CharacterInfo;
+import pickup.banner.character.CharacterVO;
 
 /** 한 배너에서 나온 캐릭터 한 명과 나온 횟수(획득 목록) */
 public class ObtainedCharacter implements Serializable {
@@ -19,7 +19,7 @@ public class ObtainedCharacter implements Serializable {
 	private int count;
 	private int firstPullNo;
 
-	ObtainedCharacter(CharacterInfo character, boolean pickup, int pullNo) {
+	ObtainedCharacter(CharacterVO character, boolean pickup, int pullNo) {
 		this.characterId = character.getId();
 		this.name = character.getName();
 		this.rarityName = character.getRarityName();
@@ -30,7 +30,7 @@ public class ObtainedCharacter implements Serializable {
 		this.firstPullNo = pullNo;
 	}
 
-	void add(CharacterInfo character, boolean pickup) {
+	void add(CharacterVO character, boolean pickup) {
 		count++;
 		this.pickup |= pickup;
 		if (character.getImagePath() != null) {

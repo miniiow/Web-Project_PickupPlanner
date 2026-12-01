@@ -13,7 +13,7 @@
 </c:when>
 <c:otherwise>
 
-<form class="panel search-form" method="get" action="${ctx}/banners">
+<form class="panel search-form" method="get" action="${ctx}/banner/list.do">
 	<div class="field">
 		<label for="game">게임</label>
 		<select id="game" name="game" onchange="this.form.submit()">
@@ -81,13 +81,13 @@
 				</c:choose>
 			</div>
 			<h2 class="banner-name">
-				<c:url var="detailUrl" value="/banners/detail">
+				<c:url var="detailUrl" value="/banner/detail.do">
 					<c:param name="id" value="${b.id}"/>
 					<c:param name="server" value="${server.id}"/>
 				</c:url>
 				<a href="${detailUrl}"><c:out value="${b.name}"/></a>
 			</h2>
-			<c:url var="simUrl" value="/simulator"><c:param name="banner" value="${b.id}"/></c:url>
+			<c:url var="simUrl" value="/gacha/simulator.do"><c:param name="banner" value="${b.id}"/></c:url>
 			<p class="banner-date">${b.startText} ~ ${b.endText}
 				· <a href="${detailUrl}">출현 목록</a> · <a href="${simUrl}">뽑기</a></p>
 			<c:if test="${not empty b.note}"><p class="banner-note"><c:out value="${b.note}"/></p></c:if>
@@ -116,7 +116,7 @@
 
 	<c:if test="${result.totalPages > 1}">
 		<nav class="pager">
-			<c:url var="pageBase" value="/banners">
+			<c:url var="pageBase" value="/banner/list.do">
 				<c:param name="game" value="${game.id}"/>
 				<c:param name="server" value="${server.id}"/>
 				<c:param name="type" value="${search.typeId}"/>

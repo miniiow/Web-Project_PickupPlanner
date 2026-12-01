@@ -8,6 +8,7 @@
 |--|--|
 |01_requirements/|요구사항 명세와 기능명세서|
 |02_database/|DB 설계 문서와 SQL|
+|03_implementation/|구현 문서(URI 정보)|
 
 ## 01_requirements 문서
 |파일|내용|관련 이슈|
@@ -26,6 +27,11 @@
 |계정_생성.sql|프로젝트 전용 DB 계정(PICKUP) 생성(윈도우용)|#8|
 |테이블_생성.sql|1차 구현 범위 테이블 20개와 인덱스 생성|#8|
 |기본_데이터.sql|명일방주 설정값, 캐릭터와 출현 풀, 시험용 배너(예시 1, 콜라보 1)|#8|
+
+## 03_implementation 문서
+|파일|내용|관련 이슈|
+|--|--|--|
+|URI_정보.md|MVC 구조(DispatcherServlet, HandlerMapping, Controller)와 기능별 URI·컨트롤러·화면(JSP) 목록|-|
 
 ## 읽는 순서
 고객 요청([guides/고객_요청사항.md](../guides/고객_요청사항.md)) → 요구사항_목록.md → 요구사항명세_기능.md, 요구사항명세_비기능.md → 기능명세서.md → 테이블_도출.md → ERD.md → 테이블_정의서.md

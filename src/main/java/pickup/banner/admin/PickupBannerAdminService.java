@@ -10,14 +10,14 @@ import java.util.List;
 
 import pickup.banner.BannerDao;
 import pickup.banner.BannerOracleDao;
-import pickup.banner.BannerType;
-import pickup.banner.character.CharacterInfo;
+import pickup.banner.BannerTypeVO;
+import pickup.banner.character.CharacterVO;
 import pickup.common.db.DataAccessException;
 import pickup.common.util.Option;
 import pickup.common.util.PageResult;
 import pickup.game.GameDao;
 import pickup.game.GameOracleDao;
-import pickup.game.Server;
+import pickup.game.ServerVO;
 
 /** {@link BannerAdminService} 의 기본 구현 */
 public class PickupBannerAdminService implements BannerAdminService {
@@ -33,8 +33,8 @@ public class PickupBannerAdminService implements BannerAdminService {
 	// ------------------------------------------------------------
 
 	@Override
-	public PageResult<AdminBannerRow> searchBanners(long gameId, String status, String keyword, int page) {
-		List<Server> servers = gameDao.findServers(gameId);
+	public PageResult<AdminBannerVO> searchBanners(long gameId, String status, String keyword, int page) {
+		List<ServerVO> servers = gameDao.findServers(gameId);
 		long baseServerId = servers.isEmpty() ? -1 : servers.get(0).getId();
 		int total = adminDao.countBanners(gameId, status, keyword);
 		int lastPage = total == 0 ? 1 : (total + PAGE_SIZE - 1) / PAGE_SIZE;
@@ -51,7 +51,7 @@ public class PickupBannerAdminService implements BannerAdminService {
 	public BannerForm newForm(long gameId) {
 		BannerForm form = new BannerForm();
 		form.setGameId(gameId);
-		for (Server server : gameDao.findServers(gameId)) {
+		for (ServerVO server : gameDao.findServers(gameId)) {
 			form.getSchedules().add(new ScheduleForm(server.getId(), server.getName(), server.isBase()));
 		}
 		return form;
@@ -68,7 +68,7 @@ public class PickupBannerAdminService implements BannerAdminService {
 	}
 
 	@Override
-	public List<BannerType> getTypes(long gameId) {
+	public List<BannerTypeVO> getTypes(long gameId) {
 		return gameDao.findBannerTypes(gameId);
 	}
 
@@ -157,7 +157,7 @@ public class PickupBannerAdminService implements BannerAdminService {
 	// ------------------------------------------------------------
 
 	@Override
-	public List<CharacterInfo> getPickups(long bannerId) {
+	public List<CharacterVO> getPickups(long bannerId) {
 		return adminDao.findPickups(bannerId);
 	}
 
@@ -229,7 +229,7 @@ public class PickupBannerAdminService implements BannerAdminService {
 	// ------------------------------------------------------------
 
 	@Override
-	public List<CharacterInfo> getAvail(long bannerId) {
+	public List<CharacterVO> getAvail(long bannerId) {
 		return bannerDao.findAvailCharacters(bannerId);
 	}
 

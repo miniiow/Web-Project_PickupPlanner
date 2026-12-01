@@ -2,7 +2,7 @@ package pickup.gacha.engine;
 
 import java.io.Serializable;
 
-import pickup.banner.character.CharacterInfo;
+import pickup.banner.character.CharacterVO;
 
 /** 뽑기 1회의 결과 */
 public class PullResult implements Serializable {
@@ -21,7 +21,7 @@ public class PullResult implements Serializable {
 	private final String guarantee;
 	private final String imagePath;
 
-	PullResult(int pullNo, CharacterInfo character, boolean pickup, boolean top, String guarantee) {
+	PullResult(int pullNo, CharacterVO character, boolean pickup, boolean top, String guarantee) {
 		this.pullNo = pullNo;
 		this.characterId = character.getId();
 		this.name = character.getName();

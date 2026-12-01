@@ -15,7 +15,7 @@
 </c:when>
 <c:otherwise>
 
-<form class="panel search-form" method="get" action="${ctx}/admin/images">
+<form class="panel search-form" method="get" action="${ctx}/admin/image/list.do">
 	<div class="field">
 		<label for="game">게임</label>
 		<select id="game" name="game" onchange="this.form.submit()">
@@ -37,10 +37,10 @@
 		<ul class="hint mono source-list">
 			<c:forEach var="src" items="${imageSources}"><li><c:out value="${src}"/></li></c:forEach>
 		</ul>
-		<form method="post" action="${ctx}/admin/images" enctype="multipart/form-data" class="inline-form add-form"
+		<form method="post" action="${ctx}/admin/image/bulk.do" enctype="multipart/form-data" class="inline-form add-form"
 			onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').textContent='받는 중… (1~2분)';">
 			<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${game.id}">
-			<input type="hidden" name="action" value="bulk">
+			
 			<label><input type="checkbox" name="onlyMissing" value="Y" checked> 이미지가 없는 캐릭터만</label>
 			<label>최대 <input type="number" name="limit" min="1" class="short" placeholder="전부">명</label>
 			<button type="submit" class="button small">가져오기</button>
@@ -59,17 +59,17 @@
 	</datalist>
 
 	<div class="upload-grid">
-		<form method="post" action="${ctx}/admin/images" enctype="multipart/form-data" class="stack-form upload-box">
+		<form method="post" action="${ctx}/admin/image/upload.do" enctype="multipart/form-data" class="stack-form upload-box">
 			<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${game.id}">
-			<input type="hidden" name="action" value="upload"><input type="hidden" name="type" value="character">
+			<input type="hidden" name="type" value="character">
 			<strong>캐릭터</strong> <span class="hint">(뽑기 결과에 보임, F-17)</span>
 			<input type="text" name="name" list="character-names" placeholder="캐릭터 이름" required>
 			<input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif" required>
 			<button type="submit" class="button small">올리기</button>
 		</form>
-		<form method="post" action="${ctx}/admin/images" enctype="multipart/form-data" class="stack-form upload-box">
+		<form method="post" action="${ctx}/admin/image/upload.do" enctype="multipart/form-data" class="stack-form upload-box">
 			<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${game.id}">
-			<input type="hidden" name="action" value="upload"><input type="hidden" name="type" value="banner">
+			<input type="hidden" name="type" value="banner">
 			<strong>배너</strong>
 			<select name="id" required>
 				<c:forEach var="b" items="${banners}"><option value="${b.id}"><c:out value="${b.name}"/> (#${b.id})</option></c:forEach>
@@ -77,9 +77,9 @@
 			<input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif" required>
 			<button type="submit" class="button small">올리기</button>
 		</form>
-		<form method="post" action="${ctx}/admin/images" enctype="multipart/form-data" class="stack-form upload-box">
+		<form method="post" action="${ctx}/admin/image/upload.do" enctype="multipart/form-data" class="stack-form upload-box">
 			<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${game.id}">
-			<input type="hidden" name="action" value="upload"><input type="hidden" name="type" value="currency">
+			<input type="hidden" name="type" value="currency">
 			<strong>재화</strong>
 			<select name="id" required>
 				<c:forEach var="c" items="${currencies}"><option value="${c.id}"><c:out value="${c.name}"/></option></c:forEach>
@@ -87,9 +87,9 @@
 			<input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif" required>
 			<button type="submit" class="button small">올리기</button>
 		</form>
-		<form method="post" action="${ctx}/admin/images" enctype="multipart/form-data" class="stack-form upload-box">
+		<form method="post" action="${ctx}/admin/image/upload.do" enctype="multipart/form-data" class="stack-form upload-box">
 			<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${game.id}">
-			<input type="hidden" name="action" value="upload"><input type="hidden" name="type" value="game">
+			<input type="hidden" name="type" value="game">
 			<strong>게임</strong> <span class="hint">(<c:out value="${game.name}"/>)</span>
 			<input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif" required>
 			<button type="submit" class="button small">올리기</button>
@@ -107,12 +107,12 @@
 		<ul class="image-list">
 		<c:forEach var="im" items="${images}">
 			<li>
-				<img src="${ctx}/images/${im.path()}" alt="" onerror="this.onerror=null;this.src='${ctx}/img/no-image.svg'">
+				<img src="${ctx}/image/view.do?path=${im.path()}" alt="" onerror="this.onerror=null;this.src='${ctx}/img/no-image.svg'">
 				<div><span class="hint">${im.type() == 'character' ? '캐릭터' : im.type() == 'banner' ? '배너' : im.type() == 'currency' ? '재화' : '게임'}</span>
 					<c:out value="${im.name()}"/></div>
-				<form method="post" action="${ctx}/admin/images" class="inline-form" onsubmit="return confirm('이미지를 지울까요?');">
+				<form method="post" action="${ctx}/admin/image/remove.do" class="inline-form" onsubmit="return confirm('이미지를 지울까요?');">
 					<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${game.id}">
-					<input type="hidden" name="action" value="remove"><input type="hidden" name="type" value="${im.type()}">
+					<input type="hidden" name="type" value="${im.type()}">
 					<input type="hidden" name="id" value="${im.id()}">
 					<button type="submit" class="button ghost small">지우기</button>
 				</form>

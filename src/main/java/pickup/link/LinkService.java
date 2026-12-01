@@ -4,7 +4,7 @@ import java.util.Map;
 
 import jakarta.servlet.ServletContext;
 
-import pickup.game.Game;
+import pickup.game.GameVO;
 
 /**
  * 게임 계정 연동·재화 가져오기(F-56, 실험적).
@@ -23,7 +23,7 @@ public interface LinkService {
 	public record Setup(String url, String server) {
 	}
 
-	Setup setup(ServletContext context, Game game);
+	Setup setup(ServletContext context, GameVO game);
 
 	String checkEmail(String email);
 

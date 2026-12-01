@@ -2,7 +2,9 @@
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="csrf" value="${sessionScope.csrfToken}"/>
-<c:set var="post" value="${ctx}/admin/games"/>
+<c:set var="gameSave" value="${ctx}/admin/game/save.do"/>
+<c:set var="settingSave" value="${ctx}/admin/game/settingSave.do"/>
+<c:set var="settingDelete" value="${ctx}/admin/game/settingDelete.do"/>
 
 <h1 class="page-title">게임 설정</h1>
 
@@ -19,16 +21,15 @@
 		<c:forEach var="g" items="${games}">
 			<tr class="${g.id() == game.id() ? 'selected-row' : ''}">
 				<td class="mono"><c:out value="${g.code()}"/></td>
-				<td><a href="${ctx}/admin/games?id=${g.id()}"><c:out value="${g.name()}"/></a></td>
+				<td><a href="${ctx}/admin/game/list.do?id=${g.id()}"><c:out value="${g.name()}"/></a></td>
 				<td>${g.active() ? '사용' : '사용 안 함'}</td>
-				<td><a href="${ctx}/admin/games?id=${g.id()}">설정</a> · <a href="${ctx}/admin/rules?game=${g.id()}">규칙</a></td>
+				<td><a href="${ctx}/admin/game/list.do?id=${g.id()}">설정</a> · <a href="${ctx}/admin/rule/list.do?game=${g.id()}">규칙</a></td>
 			</tr>
 		</c:forEach>
 		</tbody>
 	</table>
-	<form method="post" action="${post}" class="inline-form add-form">
+	<form method="post" action="${gameSave}" class="inline-form add-form">
 		<input type="hidden" name="_csrf" value="${csrf}">
-		<input type="hidden" name="action" value="game">
 		<input type="text" name="code" maxlength="30" placeholder="코드 (예: starrail)" required>
 		<input type="text" name="name" maxlength="100" placeholder="이름" required>
 		<button type="submit" class="button small">게임 추가</button>
@@ -41,9 +42,8 @@
 
 <section class="panel" id="game">
 	<h2 class="section-title"><c:out value="${game.name()}"/> 기본 정보</h2>
-	<form method="post" action="${post}" class="inline-form add-form">
+	<form method="post" action="${gameSave}" class="inline-form add-form">
 		<input type="hidden" name="_csrf" value="${csrf}">
-		<input type="hidden" name="action" value="game">
 		<input type="hidden" name="game" value="${gid}">
 		<label>코드 <input type="text" name="code" maxlength="30" value="${fn:escapeXml(game.code())}" required></label>
 		<label>이름 <input type="text" name="name" maxlength="100" value="${fn:escapeXml(game.name())}" required></label>
@@ -66,11 +66,11 @@
 				<td><input form="${f}" type="text" name="code" maxlength="10" value="${fn:escapeXml(s.code())}" class="short" required></td>
 				<td><input form="${f}" type="text" name="name" maxlength="50" value="${fn:escapeXml(s.name())}" required></td>
 				<td><input form="${f}" type="checkbox" name="base" value="Y" ${s.base() ? 'checked' : ''}></td>
-				<td><form id="${f}" method="post" action="${post}" class="inline-form">
+				<td><form id="${f}" method="post" action="${settingSave}" class="inline-form">
 					<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${gid}">
 					<input type="hidden" name="section" value="server"><input type="hidden" name="id" value="${s.id()}">
-					<button type="submit" name="action" value="save" class="button ghost small">저장</button>
-					<button type="submit" name="action" value="delete" class="button ghost small" onclick="return confirm('지울까요?');">지우기</button>
+					<button type="submit" class="button ghost small">저장</button>
+					<button type="submit" formaction="${settingDelete}" formnovalidate class="button ghost small" onclick="return confirm('지울까요?');">지우기</button>
 				</form></td>
 			</tr>
 		</c:forEach>
@@ -78,10 +78,10 @@
 			<td><input form="srvNew" type="text" name="code" maxlength="10" class="short" placeholder="JP" required></td>
 			<td><input form="srvNew" type="text" name="name" maxlength="50" placeholder="일본 서버" required></td>
 			<td><input form="srvNew" type="checkbox" name="base" value="Y"></td>
-			<td><form id="srvNew" method="post" action="${post}" class="inline-form">
+			<td><form id="srvNew" method="post" action="${settingSave}" class="inline-form">
 				<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${gid}">
 				<input type="hidden" name="section" value="server">
-				<button type="submit" name="action" value="save" class="button small">추가</button>
+				<button type="submit" class="button small">추가</button>
 			</form></td>
 		</tr>
 		</tbody>
@@ -103,11 +103,11 @@
 				<td><input form="${f}" type="text" name="name" maxlength="30" value="${fn:escapeXml(r.name())}" class="short" required></td>
 				<td><input form="${f}" type="number" name="rankNo" min="0" max="100" value="${r.rankNo()}" class="short" required></td>
 				<td><input form="${f}" type="checkbox" name="top" value="Y" ${r.top() ? 'checked' : ''}></td>
-				<td><form id="${f}" method="post" action="${post}" class="inline-form">
+				<td><form id="${f}" method="post" action="${settingSave}" class="inline-form">
 					<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${gid}">
 					<input type="hidden" name="section" value="rarity"><input type="hidden" name="id" value="${r.id()}">
-					<button type="submit" name="action" value="save" class="button ghost small">저장</button>
-					<button type="submit" name="action" value="delete" class="button ghost small" onclick="return confirm('지울까요?');">지우기</button>
+					<button type="submit" class="button ghost small">저장</button>
+					<button type="submit" formaction="${settingDelete}" formnovalidate class="button ghost small" onclick="return confirm('지울까요?');">지우기</button>
 				</form></td>
 			</tr>
 		</c:forEach>
@@ -116,10 +116,10 @@
 			<td><input form="rarNew" type="text" name="name" maxlength="30" class="short" placeholder="2성" required></td>
 			<td><input form="rarNew" type="number" name="rankNo" min="0" max="100" class="short" required></td>
 			<td><input form="rarNew" type="checkbox" name="top" value="Y"></td>
-			<td><form id="rarNew" method="post" action="${post}" class="inline-form">
+			<td><form id="rarNew" method="post" action="${settingSave}" class="inline-form">
 				<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${gid}">
 				<input type="hidden" name="section" value="rarity">
-				<button type="submit" name="action" value="save" class="button small">추가</button>
+				<button type="submit" class="button small">추가</button>
 			</form></td>
 		</tr>
 		</tbody>
@@ -141,11 +141,11 @@
 				<td><input form="${f}" type="text" name="externalId" maxlength="100" value="${fn:escapeXml(c.externalId())}" class="short"></td>
 				<td><input form="${f}" type="number" name="sortOrder" value="${c.sortOrder()}" class="short"></td>
 				<td><input form="${f}" type="checkbox" name="active" value="Y" ${c.active() ? 'checked' : ''}></td>
-				<td><form id="${f}" method="post" action="${post}" class="inline-form">
+				<td><form id="${f}" method="post" action="${settingSave}" class="inline-form">
 					<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${gid}">
 					<input type="hidden" name="section" value="currency"><input type="hidden" name="id" value="${c.id()}">
-					<button type="submit" name="action" value="save" class="button ghost small">저장</button>
-					<button type="submit" name="action" value="delete" class="button ghost small" onclick="return confirm('지울까요?');">지우기</button>
+					<button type="submit" class="button ghost small">저장</button>
+					<button type="submit" formaction="${settingDelete}" formnovalidate class="button ghost small" onclick="return confirm('지울까요?');">지우기</button>
 				</form></td>
 			</tr>
 		</c:forEach>
@@ -155,10 +155,10 @@
 			<td><input form="curNew" type="text" name="externalId" maxlength="100" class="short"></td>
 			<td><input form="curNew" type="number" name="sortOrder" class="short" value="${fn:length(currencies) + 1}"></td>
 			<td></td>
-			<td><form id="curNew" method="post" action="${post}" class="inline-form">
+			<td><form id="curNew" method="post" action="${settingSave}" class="inline-form">
 				<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${gid}">
 				<input type="hidden" name="section" value="currency">
-				<button type="submit" name="action" value="save" class="button small">추가</button>
+				<button type="submit" class="button small">추가</button>
 			</form></td>
 		</tr>
 		</tbody>
@@ -179,11 +179,11 @@
 				<td><input form="${f}" type="number" name="fromAmount" min="1" value="${x.fromAmount()}" class="short" required></td>
 				<td><select form="${f}" name="toId"><c:forEach var="c" items="${currencies}"><option value="${c.id()}" ${c.id() == x.toId() ? 'selected' : ''}><c:out value="${c.name()}"/></option></c:forEach></select></td>
 				<td><input form="${f}" type="number" name="toAmount" min="1" value="${x.toAmount()}" class="short" required></td>
-				<td><form id="${f}" method="post" action="${post}" class="inline-form">
+				<td><form id="${f}" method="post" action="${settingSave}" class="inline-form">
 					<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${gid}">
 					<input type="hidden" name="section" value="exchange"><input type="hidden" name="id" value="${x.id()}">
-					<button type="submit" name="action" value="save" class="button ghost small">저장</button>
-					<button type="submit" name="action" value="delete" class="button ghost small" onclick="return confirm('지울까요?');">지우기</button>
+					<button type="submit" class="button ghost small">저장</button>
+					<button type="submit" formaction="${settingDelete}" formnovalidate class="button ghost small" onclick="return confirm('지울까요?');">지우기</button>
 				</form></td>
 			</tr>
 		</c:forEach>
@@ -192,10 +192,10 @@
 			<td><input form="excNew" type="number" name="fromAmount" min="1" value="1" class="short" required></td>
 			<td><select form="excNew" name="toId"><c:forEach var="c" items="${currencies}"><option value="${c.id()}"><c:out value="${c.name()}"/></option></c:forEach></select></td>
 			<td><input form="excNew" type="number" name="toAmount" min="1" class="short" required></td>
-			<td><form id="excNew" method="post" action="${post}" class="inline-form">
+			<td><form id="excNew" method="post" action="${settingSave}" class="inline-form">
 				<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${gid}">
 				<input type="hidden" name="section" value="exchange">
-				<button type="submit" name="action" value="save" class="button small">추가</button>
+				<button type="submit" class="button small">추가</button>
 			</form></td>
 		</tr>
 		</tbody>
@@ -214,21 +214,21 @@
 			<tr>
 				<td><select form="${f}" name="currencyId"><c:forEach var="c" items="${currencies}"><option value="${c.id()}" ${c.id() == p.currencyId() ? 'selected' : ''}><c:out value="${c.name()}"/></option></c:forEach></select></td>
 				<td><input form="${f}" type="number" name="cost" min="1" value="${p.costPerPull()}" class="short" required></td>
-				<td><form id="${f}" method="post" action="${post}" class="inline-form">
+				<td><form id="${f}" method="post" action="${settingSave}" class="inline-form">
 					<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${gid}">
 					<input type="hidden" name="section" value="cost"><input type="hidden" name="id" value="${p.id()}">
-					<button type="submit" name="action" value="save" class="button ghost small">저장</button>
-					<button type="submit" name="action" value="delete" class="button ghost small" onclick="return confirm('지울까요?');">지우기</button>
+					<button type="submit" class="button ghost small">저장</button>
+					<button type="submit" formaction="${settingDelete}" formnovalidate class="button ghost small" onclick="return confirm('지울까요?');">지우기</button>
 				</form></td>
 			</tr>
 		</c:forEach>
 		<tr class="new-row">
 			<td><select form="costNew" name="currencyId"><c:forEach var="c" items="${currencies}"><option value="${c.id()}"><c:out value="${c.name()}"/></option></c:forEach></select></td>
 			<td><input form="costNew" type="number" name="cost" min="1" class="short" required></td>
-			<td><form id="costNew" method="post" action="${post}" class="inline-form">
+			<td><form id="costNew" method="post" action="${settingSave}" class="inline-form">
 				<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${gid}">
 				<input type="hidden" name="section" value="cost">
-				<button type="submit" name="action" value="save" class="button small">추가</button>
+				<button type="submit" class="button small">추가</button>
 			</form></td>
 		</tr>
 		</tbody>
@@ -252,11 +252,11 @@
 				<td><select form="${f}" name="defaultRuleId"><option value="">(없음)</option><c:forEach var="r" items="${rules}"><option value="${r.id}" ${r.id == t.defaultRuleId() ? 'selected' : ''}><c:out value="${r.name}"/></option></c:forEach></select></td>
 				<td><input form="${f}" type="text" name="poolCode" maxlength="20" list="pool-codes" value="${fn:escapeXml(t.poolCode())}" class="short" required></td>
 				<td><input form="${f}" type="number" name="leadDays" min="0" max="3650" value="${t.leadDays()}" class="short"></td>
-				<td><form id="${f}" method="post" action="${post}" class="inline-form">
+				<td><form id="${f}" method="post" action="${settingSave}" class="inline-form">
 					<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${gid}">
 					<input type="hidden" name="section" value="type"><input type="hidden" name="id" value="${t.id()}">
-					<button type="submit" name="action" value="save" class="button ghost small">저장</button>
-					<button type="submit" name="action" value="delete" class="button ghost small" onclick="return confirm('지울까요?');">지우기</button>
+					<button type="submit" class="button ghost small">저장</button>
+					<button type="submit" formaction="${settingDelete}" formnovalidate class="button ghost small" onclick="return confirm('지울까요?');">지우기</button>
 				</form></td>
 			</tr>
 		</c:forEach>
@@ -266,10 +266,10 @@
 			<td><select form="typeNew" name="defaultRuleId"><option value="">(없음)</option><c:forEach var="r" items="${rules}"><option value="${r.id}"><c:out value="${r.name}"/></option></c:forEach></select></td>
 			<td><input form="typeNew" type="text" name="poolCode" maxlength="20" list="pool-codes" class="short" required></td>
 			<td><input form="typeNew" type="number" name="leadDays" min="0" max="3650" class="short"></td>
-			<td><form id="typeNew" method="post" action="${post}" class="inline-form">
+			<td><form id="typeNew" method="post" action="${settingSave}" class="inline-form">
 				<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${gid}">
 				<input type="hidden" name="section" value="type">
-				<button type="submit" name="action" value="save" class="button small">추가</button>
+				<button type="submit" class="button small">추가</button>
 			</form></td>
 		</tr>
 		</tbody>

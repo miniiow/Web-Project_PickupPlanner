@@ -14,12 +14,12 @@ public class CurrencySetup {
 	public record PullCost(long currencyId, long costPerPull) {
 	}
 
-	private final List<Currency> currencies = new ArrayList<>();
+	private final List<CurrencyVO> currencies = new ArrayList<>();
 	private final List<Exchange> exchanges = new ArrayList<>();
 	private final List<PullCost> pullCosts = new ArrayList<>();
 
 	/** 화면에 보일 순서(sort_order) */
-	public List<Currency> getCurrencies() {
+	public List<CurrencyVO> getCurrencies() {
 		return currencies;
 	}
 

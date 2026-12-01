@@ -22,10 +22,10 @@ import jakarta.servlet.ServletContext;
 import pickup.common.db.DBUtil;
 import pickup.common.db.DataAccessException;
 import pickup.common.util.Json;
-import pickup.game.Game;
 import pickup.game.GameDao;
 import pickup.game.GameOracleDao;
-import pickup.game.Server;
+import pickup.game.GameVO;
+import pickup.game.ServerVO;
 import pickup.importer.source.GameDataSource;
 import pickup.importer.source.ImportData;
 import pickup.importer.source.SourceConfig;
@@ -49,7 +49,7 @@ public class PickupImportService implements ImportService {
 	@Override
 	public RunResult run(ServletContext context, long gameId, Long memberId, Map<String, String> uploads) {
 		String source = uploads.isEmpty() ? "AUTO" : "FILE";
-		Game game = findGame(gameId);
+		GameVO game = findGame(gameId);
 		if (game == null) {
 			return new RunResult(false, "게임을 찾을 수 없습니다.", List.of());
 		}
@@ -130,8 +130,8 @@ public class PickupImportService implements ImportService {
 	private void compareBanners(long gameId, ImportData data, List<ImportDao.NewItem> items, List<String> warnings,
 			int[] counts) {
 		Map<String, Long> serverIds = new HashMap<>();
-		List<Server> servers = gameDao.findServers(gameId);
-		for (Server s : servers) {
+		List<ServerVO> servers = gameDao.findServers(gameId);
+		for (ServerVO s : servers) {
 			serverIds.put(s.getCode(), s.getId());
 		}
 		Long baseId = servers.isEmpty() ? null : servers.get(0).getId();
@@ -297,8 +297,8 @@ public class PickupImportService implements ImportService {
 
 		Context(long gameId) {
 			this.gameId = gameId;
-			List<Server> servers = gameDao.findServers(gameId);
-			for (Server s : servers) {
+			List<ServerVO> servers = gameDao.findServers(gameId);
+			for (ServerVO s : servers) {
 				serverIds.put(s.getCode(), s.getId());
 				serverCodes.put(s.getId(), s.getCode());
 			}
@@ -459,8 +459,8 @@ public class PickupImportService implements ImportService {
 		return b == null ? a : a + " " + b;
 	}
 
-	private Game findGame(long gameId) {
-		for (Game g : gameDao.findActiveGames()) {
+	private GameVO findGame(long gameId) {
+		for (GameVO g : gameDao.findActiveGames()) {
 			if (g.getId() == gameId) {
 				return g;
 			}

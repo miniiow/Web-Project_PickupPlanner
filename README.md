@@ -26,25 +26,33 @@
 
 ## 프로젝트 구조
 
-> 구현을 시작하기 전의 예정 구조입니다. 코드가 확정되면 실제 구조에 맞게 수정합니다.
+MVC(프론트 컨트롤러) 구조입니다. 모든 요청(`*.do`)을 `DispatcherServlet`이 받아 `HandlerMapping`에서 찾은 컨트롤러에 넘기고, 컨트롤러가 돌려준 JSP를 보여 줍니다. URI 목록은 [docs/03_implementation/URI_정보.md](docs/03_implementation/URI_정보.md)에 있습니다.
 
 ```text
 .
 ├── docs/                      # 프로젝트 산출물 문서
 ├── guides/                    # 커밋 정책, 고객 요청사항
-├── src/main/java/
-│   ├── controller/            # Servlet: 시뮬레이터, 확률 계산, 플래너, 관리자
-│   ├── service/               # 시뮬레이터, 확률 계산, 수입 예측, 재화 가져오기(어댑터)
-│   ├── dao/                   # Oracle DB 접근
-│   ├── model/                 # 게임, 배너, 규칙, 회원 등 데이터 객체
-│   └── util/                  # 공통 유틸
+├── link-helper/               # 게임 계정 연동 도우미(Python, 실험적)
+├── src/main/java/pickup/      # 패키지는 시스템별로 나눈다
+│   ├── common/                # framework(DispatcherServlet, HandlerMapping, Controller), db, web, util
+│   ├── banner/                # 배너 목록·출현 목록, admin(배너 관리), admin.item(픽업·출현 목록), character
+│   ├── gacha/                 # 시뮬레이터 화면, process(뽑기 등 처리), engine(뽑기 엔진)
+│   ├── rule/                  # 확률·천장 규칙, admin(규칙 관리)
+│   ├── game/                  # 게임·서버·재화, admin(게임 설정)
+│   ├── importer/              # 공개 데이터 가져오기, source(게임별 데이터 읽기)
+│   ├── image/                 # 이미지 내보내기, admin(이미지 등록)
+│   ├── link/                  # 게임 계정 연동
+│   └── member/                # 로그인·로그아웃, security, tool(관리자 계정 SQL 도구)
 ├── src/main/webapp/
-│   ├── WEB-INF/
-│   ├── css/
-│   ├── js/                    # Chart.js를 사용한 확률 그래프
-│   └── *.jsp                  # 화면 (View)
+│   ├── WEB-INF/views/         # 화면 (JSP)
+│   ├── WEB-INF/import/        # 게임별 가져오기 설정
+│   ├── css/, js/, img/
+│   └── index.jsp              # 배너 목록으로 이동
 └── README.md
 ```
+
+- DAO와 서비스는 인터페이스와 구현 클래스로 나눕니다(`XxxDao` → `XxxOracleDao`, `XxxService` → `PickupXxxService`).
+- 데이터를 담는 클래스는 `XxxVO`로 이름 붙입니다(예: `BannerDetailVO`, `CharacterVO`).
 
 ## 자료와 작성 위치
 |위치|용도|
@@ -62,4 +70,5 @@
 |docs/02_database/계정_생성.sql|프로젝트 전용 DB 계정(PICKUP) 생성(윈도우용)|
 |docs/02_database/테이블_생성.sql|1차 구현 범위 테이블 20개와 인덱스 생성|
 |docs/02_database/기본_데이터.sql|명일방주 설정값, 캐릭터와 출현 풀, 시험용 배너|
+|docs/03_implementation/URI_정보.md|기능별 URI, 컨트롤러, 화면(JSP) 목록|
 |docker/README.md|맥북 Docker 개발 환경(Oracle, Tomcat) 실행 방법|

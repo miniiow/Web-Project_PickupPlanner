@@ -12,7 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import pickup.member.LoginMember;
+import pickup.member.MemberVO;
 
 /**
  * 관리자 화면 접근 제한(Sec-003).
@@ -29,13 +29,13 @@ public class AdminFilter extends HttpFilter {
 	protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
 			throws IOException, ServletException {
 		HttpSession session = request.getSession(false);
-		LoginMember member = session == null ? null : (LoginMember) session.getAttribute(LOGIN_MEMBER);
+		MemberVO member = session == null ? null : (MemberVO) session.getAttribute(LOGIN_MEMBER);
 		if (member == null) {
 			String next = request.getRequestURI().substring(request.getContextPath().length());
 			if (request.getQueryString() != null && "GET".equals(request.getMethod())) {
 				next += "?" + request.getQueryString();
 			}
-			response.sendRedirect(request.getContextPath() + "/login?next="
+			response.sendRedirect(request.getContextPath() + "/member/login.do?next="
 					+ URLEncoder.encode(next, StandardCharsets.UTF_8));
 			return;
 		}

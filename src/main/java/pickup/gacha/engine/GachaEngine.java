@@ -7,11 +7,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.random.RandomGenerator;
 
-import pickup.banner.character.CharacterInfo;
-import pickup.banner.character.RarityGroup;
-import pickup.rule.GachaRule;
-import pickup.rule.RuleGuarantee;
-import pickup.rule.RuleRate;
+import pickup.banner.character.CharacterVO;
+import pickup.banner.character.RarityGroupVO;
+import pickup.rule.GachaRuleVO;
+import pickup.rule.RuleGuaranteeVO;
+import pickup.rule.RuleRateVO;
 
 /**
  * 규칙 데이터만으로 뽑기 1회를 정한다(F-10, F-11). 게임 이름으로 나누는 코드는 없다(SYS-004).
@@ -35,35 +35,35 @@ public class GachaEngine {
 	/**
 	 * @param groups 배너의 등급별 출현 캐릭터(픽업과 그 밖). 픽업이 아닌 쪽에는 픽업 캐릭터가 없어야 한다.
 	 */
-	public PullResult pull(GachaRule rule, long bannerId, List<RarityGroup> groups, GachaState state) {
-		Map<Long, RarityGroup> byRarity = new LinkedHashMap<>();
-		for (RarityGroup group : groups) {
+	public PullResult pull(GachaRuleVO rule, long bannerId, List<RarityGroupVO> groups, GachaState state) {
+		Map<Long, RarityGroupVO> byRarity = new LinkedHashMap<>();
+		for (RarityGroupVO group : groups) {
 			byRarity.put(group.getRarityId(), group);
 		}
 		BannerProgress progress = state.progress(bannerId);
 		int pullNo = progress.getPullCount() + 1;
 		int miss = state.getMissCount(rule, bannerId);
 
-		CharacterInfo chosen = null;
+		CharacterVO chosen = null;
 		boolean pickup = false;
 		String guaranteeNote = null;
 
 		// 1. 횟수로 정해지는 보장
-		for (RuleGuarantee g : rule.getGuarantees()) {
-			RarityGroup group = g.getRarityId() == null ? null : byRarity.get(g.getRarityId());
+		for (RuleGuaranteeVO g : rule.getGuarantees()) {
+			RarityGroupVO group = g.getRarityId() == null ? null : byRarity.get(g.getRarityId());
 			if (group == null || group.getPickups().isEmpty()) {
 				continue;
 			}
-			if (g.getKind() == RuleGuarantee.Kind.PICKUP_ONCE
+			if (g.getKind() == RuleGuaranteeVO.Kind.PICKUP_ONCE
 					&& pullNo == g.getTriggerCount() && !progress.isGuaranteeUsed(g.getId())) {
 				progress.markGuaranteeUsed(g.getId());
-				List<CharacterInfo> targets = g.isDistinctFromPrev()
+				List<CharacterVO> targets = g.isDistinctFromPrev()
 						? notObtained(group.getPickups(), progress)
 						: (anyObtained(group.getPickups(), progress) ? List.of() : group.getPickups());
 				if (!targets.isEmpty()) {
 					chosen = pickWeighted(targets);
 				}
-			} else if (g.getKind() == RuleGuarantee.Kind.TARGET_REPEAT
+			} else if (g.getKind() == RuleGuaranteeVO.Kind.TARGET_REPEAT
 					&& progress.getSinceTarget(g.getId()) + 1 >= g.getTriggerCount()) {
 				chosen = pickWeighted(group.getPickups());
 			}
@@ -77,11 +77,11 @@ public class GachaEngine {
 		// 2~3. 확률로 정하기
 		if (chosen == null) {
 			long rarityId = rollRarity(rule, miss);
-			RarityGroup group = byRarity.get(rarityId);
+			RarityGroupVO group = byRarity.get(rarityId);
 			if (group == null || group.getTotalCount() == 0) {
 				throw new IllegalStateException("나온 등급에 고를 캐릭터가 없습니다. rarity_id=" + rarityId);
 			}
-			RuleGuarantee rarityBy = pendingRarityBy(rule, rarityId, pullNo, group, progress);
+			RuleGuaranteeVO rarityBy = pendingRarityBy(rule, rarityId, pullNo, group, progress);
 			if (rarityBy != null) {
 				progress.markGuaranteeUsed(rarityBy.getId());
 				chosen = pickWeighted(group.getPickups());
@@ -102,8 +102,8 @@ public class GachaEngine {
 		if (pickup) {
 			progress.getObtainedPickups().add(chosen.getId());
 		}
-		for (RuleGuarantee g : rule.getGuarantees()) {
-			if (g.getKind() == RuleGuarantee.Kind.TARGET_REPEAT) {
+		for (RuleGuaranteeVO g : rule.getGuarantees()) {
+			if (g.getKind() == RuleGuaranteeVO.Kind.TARGET_REPEAT) {
 				boolean gotTarget = pickup && g.getRarityId() != null && chosen.getRarityId() == g.getRarityId();
 				progress.setSinceTarget(g.getId(), gotTarget ? 0 : progress.getSinceTarget(g.getId()) + 1);
 			}
@@ -115,10 +115,10 @@ public class GachaEngine {
 	 * 천장 횟수(miss)를 반영한 등급별 확률(%). 높은 등급부터.
 	 * 천장 등급은 시작 횟수를 넘긴 만큼 오르고(최대 100), 나머지 등급은 남은 확률을 원래 비율대로 나눈다.
 	 */
-	public static Map<Long, Double> currentRates(GachaRule rule, int miss) {
+	public static Map<Long, Double> currentRates(GachaRuleVO rule, int miss) {
 		double pityBase = 0;
 		double otherBaseSum = 0;
-		for (RuleRate rate : rule.getRates()) {
+		for (RuleRateVO rate : rule.getRates()) {
 			if (rate.getRarityId() == rule.getPityRarityId()) {
 				pityBase = rate.getBaseRate().doubleValue();
 			} else {
@@ -131,7 +131,7 @@ public class GachaEngine {
 		double rest = HUNDRED - pityRate;
 
 		Map<Long, Double> rates = new LinkedHashMap<>();
-		for (RuleRate rate : rule.getRates()) {
+		for (RuleRateVO rate : rule.getRates()) {
 			if (rate.getRarityId() == rule.getPityRarityId()) {
 				rates.put(rate.getRarityId(), pityRate);
 			} else {
@@ -146,19 +146,19 @@ public class GachaEngine {
 	 * 천장 등급 확률이 100% 가 되는 뽑기가 몇 번째인지(명일방주 99). 확률이 오르지 않는 규칙이면 null.
 	 * 시작 상태의 천장 횟수는 이 값보다 작아야 한다(F-12).
 	 */
-	public static Integer pityCeiling(GachaRule rule) {
+	public static Integer pityCeiling(GachaRuleVO rule) {
 		double step = rule.getPityStepRate() == null ? 0 : rule.getPityStepRate().doubleValue();
 		if (step <= 0) {
 			return null;
 		}
-		RuleRate pity = rule.rateOf(rule.getPityRarityId());
+		RuleRateVO pity = rule.rateOf(rule.getPityRarityId());
 		double base = pity == null ? 0 : pity.getBaseRate().doubleValue();
 		int over = (int) Math.ceil((HUNDRED - base) / step);
 		int miss = rule.getPityStartCount() - 1 + Math.max(0, over);
 		return Math.max(miss, 0) + 1;
 	}
 
-	private long rollRarity(GachaRule rule, int miss) {
+	private long rollRarity(GachaRuleVO rule, int miss) {
 		Map<Long, Double> rates = currentRates(rule, miss);
 		double roll = random.nextDouble() * HUNDRED;
 		double cumulative = 0;
@@ -180,26 +180,26 @@ public class GachaEngine {
 	}
 
 	/** 등급 안에서 픽업인지 정한다. 한쪽이 비어 있으면 다른 쪽으로 정한다. */
-	private boolean choosePickup(GachaRule rule, RarityGroup group) {
+	private boolean choosePickup(GachaRuleVO rule, RarityGroupVO group) {
 		if (group.getPickups().isEmpty()) {
 			return false;
 		}
 		if (group.getOthers().isEmpty()) {
 			return true;
 		}
-		RuleRate rate = rule.rateOf(group.getRarityId());
+		RuleRateVO rate = rule.rateOf(group.getRarityId());
 		BigDecimal share = rate == null ? BigDecimal.ZERO : rate.getShareRate();
 		return random.nextDouble() * HUNDRED < share.doubleValue();
 	}
 
 	/** 아직 쓰지 않은 RARITY_BY 보장이 이 뽑기에 걸리는지 */
-	private static RuleGuarantee pendingRarityBy(GachaRule rule, long rarityId, int pullNo, RarityGroup group,
+	private static RuleGuaranteeVO pendingRarityBy(GachaRuleVO rule, long rarityId, int pullNo, RarityGroupVO group,
 			BannerProgress progress) {
 		if (group.getPickups().isEmpty()) {
 			return null;
 		}
-		for (RuleGuarantee g : rule.getGuarantees()) {
-			if (g.getKind() == RuleGuarantee.Kind.RARITY_BY
+		for (RuleGuaranteeVO g : rule.getGuarantees()) {
+			if (g.getKind() == RuleGuaranteeVO.Kind.RARITY_BY
 					&& g.getRarityId() != null && g.getRarityId() == rarityId
 					&& pullNo > g.getTriggerCount()
 					&& !progress.isGuaranteeUsed(g.getId())
@@ -210,8 +210,8 @@ public class GachaEngine {
 		return null;
 	}
 
-	private static boolean anyObtained(List<CharacterInfo> pickups, BannerProgress progress) {
-		for (CharacterInfo pickup : pickups) {
+	private static boolean anyObtained(List<CharacterVO> pickups, BannerProgress progress) {
+		for (CharacterVO pickup : pickups) {
 			if (progress.getObtainedPickups().contains(pickup.getId())) {
 				return true;
 			}
@@ -219,9 +219,9 @@ public class GachaEngine {
 		return false;
 	}
 
-	private static List<CharacterInfo> notObtained(List<CharacterInfo> pickups, BannerProgress progress) {
-		List<CharacterInfo> list = new ArrayList<>();
-		for (CharacterInfo pickup : pickups) {
+	private static List<CharacterVO> notObtained(List<CharacterVO> pickups, BannerProgress progress) {
+		List<CharacterVO> list = new ArrayList<>();
+		for (CharacterVO pickup : pickups) {
 			if (!progress.getObtainedPickups().contains(pickup.getId())) {
 				list.add(pickup);
 			}
@@ -230,14 +230,14 @@ public class GachaEngine {
 	}
 
 	/** banner_pickup.weight 비율로 고른다. */
-	private CharacterInfo pickWeighted(List<CharacterInfo> list) {
+	private CharacterVO pickWeighted(List<CharacterVO> list) {
 		double total = 0;
-		for (CharacterInfo c : list) {
+		for (CharacterVO c : list) {
 			total += c.getWeight().doubleValue();
 		}
 		double roll = random.nextDouble() * total;
 		double cumulative = 0;
-		for (CharacterInfo c : list) {
+		for (CharacterVO c : list) {
 			cumulative += c.getWeight().doubleValue();
 			if (roll < cumulative) {
 				return c;
@@ -246,7 +246,7 @@ public class GachaEngine {
 		return list.get(list.size() - 1);
 	}
 
-	private CharacterInfo pickUniform(List<CharacterInfo> list) {
+	private CharacterVO pickUniform(List<CharacterVO> list) {
 		return list.get(random.nextInt(list.size()));
 	}
 }

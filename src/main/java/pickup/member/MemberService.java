@@ -5,5 +5,5 @@ package pickup.member;
 public interface MemberService {
 
 	/** 맞으면 로그인 정보, 아이디가 없거나 비밀번호가 틀리면 null */
-	LoginMember login(String loginId, char[] password);
+	MemberVO login(String loginId, char[] password);
 }

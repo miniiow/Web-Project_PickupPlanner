@@ -2,7 +2,7 @@
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
-<c:url var="backUrl" value="/banners">
+<c:url var="backUrl" value="/banner/list.do">
 	<c:param name="game" value="${banner.gameId}"/>
 	<c:param name="server" value="${backServer}"/>
 </c:url>
@@ -40,7 +40,7 @@
 		<p class="hint">예상 일정은 중국 서버 일정으로 계산한 것이라 한국 서버 사정에 따라 바뀔 수 있습니다.</p>
 	</c:if>
 	<p class="hint">적용 규칙: <c:out value="${banner.ruleName}"/></p>
-	<c:url var="simUrl" value="/simulator"><c:param name="banner" value="${banner.id}"/></c:url>
+	<c:url var="simUrl" value="/gacha/simulator.do"><c:param name="banner" value="${banner.id}"/></c:url>
 	<p><a class="button" href="${simUrl}">이 배너로 뽑기</a></p>
 </section>
 

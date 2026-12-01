@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import pickup.banner.character.CharacterInfo;
+import pickup.banner.character.CharacterVO;
 import pickup.common.db.DBUtil;
 import pickup.common.db.DataAccessException;
 import pickup.common.util.Option;
@@ -40,7 +40,7 @@ public class BannerAdminOracleDao implements BannerAdminDao {
 	}
 
 	@Override
-	public List<AdminBannerRow> findBanners(long gameId, long baseServerId, String status, String keyword,
+	public List<AdminBannerVO> findBanners(long gameId, long baseServerId, String status, String keyword,
 			int offset, int size) {
 		List<Object> params = new ArrayList<>();
 		params.add(baseServerId);
@@ -55,13 +55,13 @@ public class BannerAdminOracleDao implements BannerAdminDao {
 				+ " ORDER BY s.start_at DESC NULLS LAST, b.banner_id DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
 		params.add(offset);
 		params.add(size);
-		List<AdminBannerRow> list = new ArrayList<>();
+		List<AdminBannerVO> list = new ArrayList<>();
 		try (Connection conn = DBUtil.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql)) {
 			bind(ps, params);
 			try (ResultSet rs = ps.executeQuery()) {
 				while (rs.next()) {
-					list.add(new AdminBannerRow(rs.getLong("banner_id"), rs.getString("name"),
+					list.add(new AdminBannerVO(rs.getLong("banner_id"), rs.getString("name"),
 							rs.getString("type_name"), rs.getString("status"),
 							toLocal(rs.getTimestamp("start_at")), toLocal(rs.getTimestamp("end_at")),
 							"Y".equals(rs.getString("confirmed")), rs.getInt("pickups"), rs.getInt("avails")));
@@ -273,20 +273,20 @@ public class BannerAdminOracleDao implements BannerAdminDao {
 	// ------------------------------------------------------------
 
 	@Override
-	public List<CharacterInfo> findPickups(long bannerId) {
+	public List<CharacterVO> findPickups(long bannerId) {
 		String sql = "SELECT c.character_id, c.name, c.base_released, r.rarity_id, r.name AS rarity_name, r.rank_no,"
 				+ " p.weight, p.sort_order"
 				+ " FROM banner_pickup p"
 				+ " JOIN game_character c ON c.character_id = p.character_id"
 				+ " JOIN rarity r ON r.rarity_id = c.rarity_id"
 				+ " WHERE p.banner_id = ? ORDER BY r.rank_no DESC, p.sort_order, c.character_id";
-		List<CharacterInfo> list = new ArrayList<>();
+		List<CharacterVO> list = new ArrayList<>();
 		try (Connection conn = DBUtil.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setLong(1, bannerId);
 			try (ResultSet rs = ps.executeQuery()) {
 				while (rs.next()) {
-					CharacterInfo c = new CharacterInfo(rs.getLong("character_id"), rs.getString("name"),
+					CharacterVO c = new CharacterVO(rs.getLong("character_id"), rs.getString("name"),
 							rs.getLong("rarity_id"), rs.getString("rarity_name"), rs.getInt("rank_no"),
 							"Y".equals(rs.getString("base_released")));
 					c.setPickup(true);

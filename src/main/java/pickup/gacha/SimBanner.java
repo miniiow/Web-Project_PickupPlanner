@@ -1,27 +1,27 @@
 package pickup.gacha;
 
-import pickup.banner.BannerDetail;
-import pickup.rule.GachaRule;
-import pickup.rule.RuleRate;
+import pickup.banner.BannerDetailVO;
+import pickup.rule.GachaRuleVO;
+import pickup.rule.RuleRateVO;
 
 /** 시뮬레이터에서 쓰는 배너: 출현 목록, 규칙, 뽑기를 할 수 없는 이유 */
 public class SimBanner {
 
-	private final BannerDetail detail;
-	private final GachaRule rule;
+	private final BannerDetailVO detail;
+	private final GachaRuleVO rule;
 	private final String problem;
 
-	public SimBanner(BannerDetail detail, GachaRule rule, String problem) {
+	public SimBanner(BannerDetailVO detail, GachaRuleVO rule, String problem) {
 		this.detail = detail;
 		this.rule = rule;
 		this.problem = problem;
 	}
 
-	public BannerDetail getDetail() {
+	public BannerDetailVO getDetail() {
 		return detail;
 	}
 
-	public GachaRule getRule() {
+	public GachaRuleVO getRule() {
 		return rule;
 	}
 
@@ -39,7 +39,7 @@ public class SimBanner {
 		if (rule == null) {
 			return null;
 		}
-		RuleRate rate = rule.rateOf(rule.getPityRarityId());
+		RuleRateVO rate = rule.rateOf(rule.getPityRarityId());
 		return rate == null ? null : rate.getRarityName();
 	}
 }

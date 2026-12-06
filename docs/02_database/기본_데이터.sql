@@ -44,6 +44,7 @@ DECLARE
 
   v_rule_standard gacha_rule.rule_id%TYPE;
   v_rule_collab   gacha_rule.rule_id%TYPE;
+  v_rule_limited  gacha_rule.rule_id%TYPE;
 
   v_type_standard banner_type.banner_type_id%TYPE;
   v_type_collab   banner_type.banner_type_id%TYPE;
@@ -66,7 +67,7 @@ DECLARE
   END;
 
   PROCEDURE add_rule(p_name VARCHAR2, p_scope VARCHAR2, p_group NUMBER,
-                     p_desc VARCHAR2, p_id OUT NUMBER) IS
+                     p_desc VARCHAR2, p_id OUT NUMBER, p_share6 NUMBER DEFAULT 50) IS
   BEGIN
     -- 천장 : 6성이 50번 연속으로 나오지 않으면 다음 뽑기부터 2%씩 오른다
     INSERT INTO gacha_rule (game_id, name, pity_scope, pity_group_id, pity_rarity_id,
@@ -75,7 +76,7 @@ DECLARE
     RETURNING rule_id INTO p_id;
 
     -- 등급별 기본 확률 / 픽업 몫
-    INSERT INTO rule_rate (rule_id, rarity_id, base_rate, share_rate) VALUES (p_id, v_r6, 2, 50);
+    INSERT INTO rule_rate (rule_id, rarity_id, base_rate, share_rate) VALUES (p_id, v_r6, 2, p_share6);
     INSERT INTO rule_rate (rule_id, rarity_id, base_rate, share_rate) VALUES (p_id, v_r5, 8, 50);
     INSERT INTO rule_rate (rule_id, rarity_id, base_rate, share_rate) VALUES (p_id, v_r4, 50, 0);
     INSERT INTO rule_rate (rule_id, rarity_id, base_rate, share_rate) VALUES (p_id, v_r3, 40, 0);
@@ -172,14 +173,19 @@ BEGIN
   -- 규칙
   add_rule('표준 규칙', 'GROUP', v_pg_standard, '표준 배너끼리 천장 횟수를 이어서 센다', v_rule_standard);
   add_rule('콜라보 규칙', 'BANNER', NULL, '배너마다 따로 세고 배너가 끝나면 초기화한다', v_rule_collab);
+  -- 한정 : 중국 공식 공지(ak.hypergryph.com/news/4916) 기준, 한국 인게임 확인 필요.
+  -- 300회 추가 지급은 BONUS_ONCE 보장, 이전 한정 5배 가중치는 banner_avail.weight 에 둔다
+  add_rule('한정 규칙', 'BANNER', NULL, '6성 픽업 몫 70%. 배너마다 따로 센다. 300회 추가 지급. 이전 한정 5배는 출현 목록의 가중치',
+           v_rule_limited, 70);
 
   -- 보장
   add_guarantee(v_rule_standard, 1, 'PICKUP_ONCE', 150, v_r6, 'N', '150회 안에 픽업 6성 1명 확정(1회)');
   add_guarantee(v_rule_standard, 2, 'PICKUP_ONCE', 300, v_r6, 'Y', '300회에 다른 픽업 6성 확정(1회)');
   add_guarantee(v_rule_collab,   1, 'TARGET_REPEAT', 120, v_r6, 'N', '120회마다 콜라보 6성 확정');
   add_guarantee(v_rule_collab,   2, 'RARITY_BY', 50, v_r5, 'N', '처음 50회 안에 픽업 5성이 없으면 다음 5성은 픽업');
+  add_guarantee(v_rule_limited,  1, 'BONUS_ONCE', 300, v_r6, 'N', '300회에 이 배너의 한정 6성(첫 번째 픽업) 1명 추가 지급(1회)');
 
-  -- 배너 종류 (한정은 규칙을 확인한 뒤 연결한다)
+  -- 배너 종류
   -- lead_days : 중국 일정에 더해 한국 예상 일정을 만드는 일수. 표준은 한국이 중국 순서를 따르지 않아 비운다
   INSERT INTO banner_type (game_id, code, name, default_rule_id, pool_code, lead_days)
   VALUES (v_game, 'STANDARD', '표준', v_rule_standard, 'STANDARD', NULL)
@@ -188,7 +194,7 @@ BEGIN
   VALUES (v_game, 'COLLAB', '콜라보', v_rule_collab, 'STANDARD', 180)
   RETURNING banner_type_id INTO v_type_collab;
   INSERT INTO banner_type (game_id, code, name, default_rule_id, pool_code, lead_days)
-  VALUES (v_game, 'LIMITED', '한정', NULL, 'STANDARD', 166);
+  VALUES (v_game, 'LIMITED', '한정', v_rule_limited, 'STANDARD', 166);
 
   -- 캐릭터 전체 (6성 → 3성)
   add_character('char_003_kalts', '켈시', v_r6, NULL);
@@ -522,7 +528,7 @@ END;
 -- ------------------------------------------------------------
 -- 확인
 -- ------------------------------------------------------------
--- 배너 2, 캐릭터 310, 픽업 6, 규칙 2, 확률 8, 보장 4
+-- 배너 2, 캐릭터 310, 픽업 6, 규칙 3, 확률 12, 보장 4
 SELECT (SELECT COUNT(*) FROM banner)         AS banners,
        (SELECT COUNT(*) FROM game_character) AS characters,
        (SELECT COUNT(*) FROM banner_pickup)  AS pickups,

@@ -4,8 +4,8 @@
 - 테이블 목록 : [테이블_도출.md](테이블_도출.md)
 - 컬럼 상세 : [테이블_정의서.md](테이블_정의서.md)
 - 관련 이슈 : #6
-- 현재 버전 : v0.2
-- 변경 내용 : v0.1 - ERD 작성 / v0.2 - 배너 출현 목록(`banner_avail`), 가져오기 항목의 서버 연결 추가
+- 현재 버전 : v0.4
+- 변경 내용 : v0.1 - ERD 작성 / v0.2 - 배너 출현 목록(`banner_avail`), 가져오기 항목의 서버 연결 추가 / v0.3 - 회원 획득 캐릭터(`banner_obtained`) 추가 / v0.4 - 회원 보유 재화(`member_currency`) 추가
 - 대상 DB : Oracle (요구사항명세_비기능.md의 개발 환경 기준)
 
 ```mermaid
@@ -13,7 +13,9 @@ erDiagram
     member ||--o{ pity_state : "천장 상태"
     member ||--o{ banner_progress : "배너 진행"
     member ||--o{ banner_guarantee_use : "보장 사용"
+    member ||--o{ banner_obtained : "획득 캐릭터"
     member ||--o{ sim_record : "기록"
+    member ||--o{ member_currency : "보유 재화"
     member ||--o{ plan : "재화 계획"
 
     game ||--o{ server : ""
@@ -58,9 +60,12 @@ erDiagram
     banner ||--o{ banner_progress : ""
     banner ||--o{ banner_guarantee_use : ""
     rule_guarantee ||--o{ banner_guarantee_use : ""
+    banner ||--o{ banner_obtained : ""
+    game_character ||--o{ banner_obtained : ""
 
     sim_record ||--o{ sim_result : "결과"
     banner ||--o{ sim_record : ""
+    currency ||--o{ member_currency : ""
     game_character ||--o{ sim_result : ""
 
     plan ||--o{ plan_currency : ""

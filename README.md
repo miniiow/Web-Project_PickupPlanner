@@ -21,8 +21,8 @@
   - 새 배너·이벤트는 공개 데이터 저장소에서 자동으로 가져오고, 관리자가 새로 생긴 것과 바뀐 것을 확인한 뒤 반영 (자동으로 가져오지 못하면 파일로 직접 가져오기)
 - **게임 이미지**: 캐릭터, 배너, 재화를 이미지로 표시하고, 불러오지 못하면 글자로 표시. 이미지의 저작권은 게임 회사에 있으며 이 프로그램은 비공식 팬 프로젝트임을 화면에 안내
 - **여러 게임 지원 구조**: 재화 종류, 환산 비율, 등급, 천장 규칙, 정기 수입을 테이블로 분리해 게임별 코드 분기 없이 확장
-- **계정 연동**: 게임 계정의 재화를 자동으로 가져오는 선택 기능이며(회원 전용), 비공식 방식이라 "실험적 기능"으로 경고와 함께 제공
-- **회원과 비회원**: 시뮬레이터는 비회원도 사용할 수 있고, 기록·통계·재화 플래너 저장·계정 연동은 회원 전용
+- **계정 연동**: 게임 계정의 재화를 자동으로 가져오는 선택 기능이며(비회원도 사용 가능), 비공식 방식이라 "실험적 기능"으로 경고와 함께 제공
+- **회원과 비회원**: 시뮬레이터, 확률 계산, 재화 플래너는 비회원도 사용할 수 있고, 천장 상태 저장·기록·통계·재화 계획 저장은 회원 전용
 
 ## 프로젝트 구조
 
@@ -39,10 +39,14 @@ MVC(프론트 컨트롤러) 구조입니다. 모든 요청(`*.do`)을 `Dispatche
 │   ├── gacha/                 # 시뮬레이터 화면, process(뽑기 등 처리), engine(뽑기 엔진)
 │   ├── rule/                  # 확률·천장 규칙, admin(규칙 관리)
 │   ├── game/                  # 게임·서버·재화, admin(게임 설정)
+│   ├── probability/           # 획득 확률·필요 횟수 계산
+│   ├── planner/               # 재화 플래너, 계획 저장·불러오기
+│   ├── record/                # 뽑기 기록과 통계(회원)
+│   ├── income/, event/, shop/ # 정기 수입, 이벤트, 패키지·오리지늄 판매(각각 admin)
 │   ├── importer/              # 공개 데이터 가져오기, source(게임별 데이터 읽기)
 │   ├── image/                 # 이미지 내보내기, admin(이미지 등록)
 │   ├── link/                  # 게임 계정 연동
-│   └── member/                # 로그인·로그아웃, security, tool(관리자 계정 SQL 도구)
+│   └── member/                # 회원가입·로그인·내 정보, security, tool(관리자 계정 SQL 도구)
 ├── src/main/webapp/
 │   ├── WEB-INF/views/         # 화면 (JSP)
 │   ├── WEB-INF/import/        # 게임별 가져오기 설정
@@ -53,6 +57,19 @@ MVC(프론트 컨트롤러) 구조입니다. 모든 요청(`*.do`)을 `Dispatche
 
 - DAO와 서비스는 인터페이스와 구현 클래스로 나눕니다(`XxxDao` → `XxxOracleDao`, `XxxService` → `PickupXxxService`).
 - 데이터를 담는 클래스는 `XxxVO`로 이름 붙입니다(예: `BannerDetailVO`, `CharacterVO`).
+
+## DB 준비
+
+`docs/02_database/`의 스크립트를 차례로 실행합니다: `계정_생성.sql`(윈도우, SYSDBA) → `테이블_생성.sql` → `기본_데이터.sql` → `테이블_생성_2차.sql`. 2026-12-05 이전에 만든 DB를 지우지 않고 쓰려면 `변경_한정_보장.sql`을 한 번 실행합니다.
+
+## 데이터 출처와 저작권
+
+- 게임 데이터: [ArknightsAssets/ArknightsGamedata](https://github.com/ArknightsAssets/ArknightsGamedata)
+- 배너의 픽업과 출현 목록: [PRTS](https://prts.wiki)(CC BY-NC-SA)
+- 배너 그림: 한국 서버 게임 공지, 한국 공지에 없는 배너는 중국 서버 공지 그림([PRTS](https://prts.wiki) 수집, CC BY-NC-SA)
+- 캐릭터·재화 이미지: 게임 리소스를 공개해 둔 GitHub 저장소(주소는 `src/main/webapp/WEB-INF/import/arknights.properties`)
+- 이미지 파일은 서버의 이미지 폴더에만 두고 저장소에는 올리지 않습니다.
+- 게임 이름, 캐릭터, 이미지의 저작권은 게임 회사에 있으며, 이 프로젝트는 비공식 팬 프로젝트입니다.
 
 ## 자료와 작성 위치
 |위치|용도|
@@ -70,5 +87,6 @@ MVC(프론트 컨트롤러) 구조입니다. 모든 요청(`*.do`)을 `Dispatche
 |docs/02_database/계정_생성.sql|프로젝트 전용 DB 계정(PICKUP) 생성(윈도우용)|
 |docs/02_database/테이블_생성.sql|1차 구현 범위 테이블 20개와 인덱스 생성|
 |docs/02_database/기본_데이터.sql|명일방주 설정값, 캐릭터와 출현 풀, 시험용 배너|
+|docs/02_database/테이블_생성_2차.sql|2차 구현 테이블 21개 생성|
 |docs/03_implementation/URI_정보.md|기능별 URI, 컨트롤러, 화면(JSP) 목록|
 |docker/README.md|맥북 Docker 개발 환경(Oracle, Tomcat) 실행 방법|

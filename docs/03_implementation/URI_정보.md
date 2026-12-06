@@ -3,7 +3,8 @@
 픽업 플래너의 화면 주소(URI), 처리하는 컨트롤러, 보여 주는 화면(JSP)을 정리한다.
 
 - 작성일: 2026-11-30
-- 버전: v0.1
+- 버전: v0.3
+- 변경 내용: v0.3 - 확률 계산 보유 재화 저장 추가 / v0.2 - 확률 계산, 재화 플래너, 회원, 기록·통계, 수입·이벤트·상품 관리 URI 추가(2차 구현, 2026-12-04)
 
 ## 구조
 
@@ -26,6 +27,7 @@
 
 - 화면(JSP)은 모두 `/WEB-INF/views/` 아래에 있어 주소로 직접 열 수 없다. 아래 표의 View 칸은 이 접두어를 뺀 경로다.
 - 관리자 URI(`/admin/*`)는 `AdminFilter`가 막는다. 로그인하지 않았으면 로그인 화면으로 보내고, 관리자가 아니면 403. 관리자 화면의 POST는 CSRF 토큰(`_csrf`)도 확인한다.
+- 회원 전용 URI는 `MemberFilter`가 막는다(`/member/my.do`·`updateProcess.do`·`deleteProcess.do`, `/record/*`, `/planner/saveProcess.do`·`list.do`·`load.do`). 로그인하지 않았으면 로그인 화면으로 보내고, 회원의 POST는 CSRF 토큰도 확인한다. 로그인한 회원은 시뮬레이터 처리 URI(`/gacha/*`)에도 토큰이 필요하다.
 - 컨트롤러 패키지는 `pickup.` 뒤에 시스템 이름이 온다(`pickup.banner`, `pickup.gacha` …).
 
 ## 사용자 화면
@@ -47,16 +49,38 @@
 | 연동 경고 확인 | `/link/consent.do` | POST | `pickup.link.LinkConsentController` | `link/link.jsp` |
 | 인증 코드 보내기 | `/link/sendCode.do` | POST | `pickup.link.LinkSendCodeController` | `link/link.jsp` |
 | 재화 가져오기 | `/link/fetch.do` | POST | `pickup.link.LinkFetchController` | 성공: 시뮬레이터 화면으로 이동<br>실패: `link/link.jsp` |
+| 획득 확률·필요 횟수 계산 (F-18, F-19) | `/probability/form.do?banner=` | GET | `pickup.probability.ProbabilityFormController` | `probability/form.jsp` |
+| 확률 계산 보유 재화 저장 (F-20) | `/probability/wallet.do` | POST | `pickup.probability.ProbabilityWalletController` | 확률 계산 화면으로 이동 |
+| 재화 플래너 (F-20~F-31, F-35) | `/planner/form.do?game=&banner=` | GET | `pickup.planner.PlannerFormController` | `planner/form.jsp` |
 | 이미지 내보내기 | `/image/view.do?path=` | GET | `pickup.image.ImageViewController` | 이미지 파일(없으면 404) |
 | 오류 화면 | `/error.do` | (web.xml error-page) | `pickup.common.web.ErrorController` | `common/error.jsp` |
 
-## 로그인
+## 로그인·회원
 
 | 기능 | URI | 방식 | Controller | View |
 |---|---|---|---|---|
 | 로그인 폼 (F-02) | `/member/login.do` | GET | `pickup.member.LoginController` | `member/login.jsp` |
 | 로그인 처리 | `/member/loginProcess.do` | POST | `pickup.member.LoginProcessController` | 성공: 관리자 배너 목록(또는 `next`)으로 이동<br>실패: `member/login.jsp` 다시 표시 |
 | 로그아웃 (F-03) | `/member/logout.do` | GET | `pickup.member.LogoutController` | 세션 삭제 후 첫 화면으로 이동 |
+| 회원가입 폼 (F-01) | `/member/join.do` | GET | `pickup.member.JoinController` | `member/join.jsp` |
+| 회원가입 처리 | `/member/joinProcess.do` | POST | `pickup.member.JoinProcessController` | 성공: 로그인 화면으로 이동<br>실패: `member/join.jsp` |
+| 내 정보 (F-04) | `/member/my.do` | GET | `pickup.member.MyPageController` | `member/my.jsp` (회원) |
+| 내 정보 수정 (F-05) | `/member/updateProcess.do` | POST | `pickup.member.UpdateProcessController` | 성공: 내 정보로 이동<br>실패: `member/my.jsp` |
+| 회원 탈퇴 (F-06) | `/member/deleteProcess.do` | POST | `pickup.member.DeleteProcessController` | 성공: 첫 화면으로 이동<br>실패: `member/my.jsp` |
+
+## 회원 화면
+
+로그인한 회원만 쓸 수 있다. 회원의 천장 상태(F-16)와 뽑기 기록(F-36)은 시뮬레이터 처리 URI에서 함께 저장한다.
+
+| 기능 | URI | 방식 | Controller | View |
+|---|---|---|---|---|
+| 뽑기 기록 목록 (F-37) | `/record/list.do` | GET | `pickup.record.RecordListController` | `record/list.jsp` |
+| 뽑기 기록 상세 (F-38) | `/record/detail.do?id=` | GET | `pickup.record.RecordDetailController` | `record/detail.jsp` |
+| 기록 삭제 (F-58) | `/record/deleteProcess.do` | POST | `pickup.record.RecordDeleteController` | 기록 목록으로 이동 |
+| 통계 (F-39, F-40) | `/record/stats.do` | GET | `pickup.record.StatsController` | `record/stats.jsp` |
+| 재화 계획 저장 (F-32) | `/planner/saveProcess.do` | POST | `pickup.planner.PlanSaveController` | 저장한 계획 목록으로 이동 |
+| 저장한 계획 목록 (F-33) | `/planner/list.do` | GET | `pickup.planner.PlanListController` | `planner/list.jsp` |
+| 계획 불러오기 (F-34) | `/planner/load.do?id=` | GET | `pickup.planner.PlanLoadController` | 입력값을 채운 플래너 화면으로 이동 |
 
 ## 관리자 화면
 
@@ -109,7 +133,26 @@
 | 이미지 등록 화면 (F-54) | `/admin/image/list.do?game=` | GET | `pickup.image.admin.AdminImageListController` | `admin/images.jsp` |
 | 이미지 올리기 | `/admin/image/upload.do` | POST (파일) | `pickup.image.admin.AdminImageUploadController` | 이미지 화면으로 이동 |
 | 이미지 지우기 | `/admin/image/remove.do` | POST | `pickup.image.admin.AdminImageRemoveController` | 〃 |
-| 캐릭터 이미지 한꺼번에 가져오기 | `/admin/image/bulk.do` | POST | `pickup.image.admin.AdminImageBulkController` | 〃 |
+| 캐릭터 이미지·재화 아이콘·배너 그림 한꺼번에 가져오기 (`type=character`·`currency`·`banner`) | `/admin/image/bulk.do` | POST | `pickup.image.admin.AdminImageBulkController` | 〃 |
+
+### 수입·이벤트·상품
+
+| 기능 | URI | 방식 | Controller | View |
+|---|---|---|---|---|
+| 정기 수입 목록 | `/admin/income/list.do?game=` | GET | `pickup.income.admin.AdminIncomeListController` | `admin/incomes.jsp` |
+| 정기 수입 저장 (F-46) | `/admin/income/save.do` | POST | `pickup.income.admin.AdminIncomeSaveController` | 수입 목록으로 이동 |
+| 정기 수입 지우기 | `/admin/income/delete.do` | POST | `pickup.income.admin.AdminIncomeDeleteController` | 〃 |
+| 이벤트 목록 | `/admin/event/list.do?game=` | GET | `pickup.event.admin.AdminEventListController` | `admin/event-list.jsp` |
+| 이벤트 등록·수정 폼 (F-47) | `/admin/event/form.do?id=`(수정)<br>`?game=`(새 이벤트) | GET | `pickup.event.admin.AdminEventFormController` | `admin/event-edit.jsp` |
+| 이벤트 저장 | `/admin/event/save.do` | POST | `pickup.event.admin.AdminEventSaveController` | 성공: 이벤트 목록 또는 수정 폼으로 이동<br>실패: `admin/event-edit.jsp` |
+| 이벤트 지우기 | `/admin/event/delete.do` | POST | `pickup.event.admin.AdminEventDeleteController` | 이벤트 목록으로 이동(쓰는 중이면 사용 안 함) |
+| 패키지 목록 | `/admin/package/list.do?game=` | GET | `pickup.shop.admin.AdminPackageListController` | `admin/package-list.jsp` |
+| 패키지 등록·수정 폼 (F-48) | `/admin/package/form.do?id=`<br>`?game=` | GET | `pickup.shop.admin.AdminPackageFormController` | `admin/package-edit.jsp` |
+| 패키지 저장 | `/admin/package/save.do` | POST | `pickup.shop.admin.AdminPackageSaveController` | 성공: 패키지 목록 또는 수정 폼으로 이동<br>실패: `admin/package-edit.jsp` |
+| 패키지 지우기 | `/admin/package/delete.do` | POST | `pickup.shop.admin.AdminPackageDeleteController` | 패키지 목록으로 이동(쓰는 중이면 사용 안 함) |
+| 오리지늄 판매 구간 목록 | `/admin/product/list.do?game=` | GET | `pickup.shop.admin.AdminProductListController` | `admin/products.jsp` |
+| 판매 구간 저장 (F-49) | `/admin/product/save.do` | POST | `pickup.shop.admin.AdminProductSaveController` | 판매 구간 목록으로 이동 |
+| 판매 구간 지우기 | `/admin/product/delete.do` | POST | `pickup.shop.admin.AdminProductDeleteController` | 〃 |
 
 ## 공통 부모 클래스
 

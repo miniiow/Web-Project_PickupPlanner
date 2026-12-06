@@ -219,7 +219,7 @@ CREATE TABLE rule_guarantee (
   CONSTRAINT fk_guarantee_rule FOREIGN KEY (rule_id) REFERENCES gacha_rule (rule_id),
   CONSTRAINT fk_guarantee_rarity FOREIGN KEY (rarity_id) REFERENCES rarity (rarity_id),
   CONSTRAINT uq_guarantee_seq UNIQUE (rule_id, seq),
-  CONSTRAINT ck_guarantee_kind CHECK (kind IN ('PICKUP_ONCE', 'TARGET_REPEAT', 'RARITY_BY')),
+  CONSTRAINT ck_guarantee_kind CHECK (kind IN ('PICKUP_ONCE', 'TARGET_REPEAT', 'RARITY_BY', 'BONUS_ONCE')),
   CONSTRAINT ck_guarantee_count CHECK (trigger_count > 0),
   CONSTRAINT ck_guarantee_distinct CHECK (distinct_from_prev IN ('Y', 'N'))
 );
@@ -290,9 +290,11 @@ CREATE TABLE banner_pickup (
 CREATE TABLE banner_avail (
   banner_id    NUMBER NOT NULL,
   character_id NUMBER NOT NULL,
+  weight       NUMBER(5,2) DEFAULT 1 NOT NULL,  -- 픽업이 아닌 캐릭터끼리 나오는 비율(이전 한정 5배 등)
   CONSTRAINT pk_banner_avail PRIMARY KEY (banner_id, character_id),
   CONSTRAINT fk_avail_banner FOREIGN KEY (banner_id) REFERENCES banner (banner_id),
-  CONSTRAINT fk_avail_character FOREIGN KEY (character_id) REFERENCES game_character (character_id)
+  CONSTRAINT fk_avail_character FOREIGN KEY (character_id) REFERENCES game_character (character_id),
+  CONSTRAINT ck_avail_weight CHECK (weight > 0)
 );
 
 -- ------------------------------------------------------------

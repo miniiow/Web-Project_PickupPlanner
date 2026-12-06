@@ -27,6 +27,7 @@ public class ImportItemView {
 	private final String typeCode;
 	private final Long rank;
 	private final boolean released;
+	private final String expected;
 
 	public ImportItemView(ImportDao.ItemRow row, Map<Long, String> serverCodes) {
 		Map<String, Object> p = Json.obj(Json.parse(row.payload()));
@@ -40,6 +41,7 @@ public class ImportItemView {
 		this.rank = Json.num(p, "rank");
 		this.released = Boolean.TRUE.equals(p == null ? null : p.get("released"));
 		this.period = range(Json.str(p, "start"), Json.str(p, "end"));
+		this.expected = range(Json.str(p, "expectedStart"), Json.str(p, "expectedEnd"));
 
 		Map<String, Object> prev = Json.obj(p, "prev");
 		if (prev != null) {
@@ -80,6 +82,15 @@ public class ImportItemView {
 
 	public boolean isBanner() {
 		return "BANNER".equals(entityType);
+	}
+
+	public boolean isEvent() {
+		return "EVENT".equals(entityType);
+	}
+
+	/** 이벤트: 함께 만들 기준 서버 예상 일정. 없으면 빈 문자열 */
+	public String getExpected() {
+		return expected;
 	}
 
 	public String getServerCode() {

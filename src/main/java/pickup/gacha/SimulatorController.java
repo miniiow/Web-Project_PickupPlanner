@@ -12,16 +12,21 @@ import pickup.gacha.engine.BannerProgress;
 import pickup.gacha.engine.GachaEngine;
 import pickup.gacha.engine.GachaState;
 import pickup.gacha.engine.Wallet;
+import pickup.gacha.save.MemberGachaService;
+import pickup.gacha.save.PickupMemberGachaService;
 import pickup.game.CurrencySetup;
+import pickup.member.MemberVO;
+import pickup.member.security.Login;
 
 /**
  * 가챠 시뮬레이터 화면(F-08~F-14). GET /gacha/simulator.do?banner=ID
  * 뽑기·처음부터·뽑기 방식·보유 재화·시작 상태는 pickup.gacha.process 의 처리 컨트롤러가 하고 이 화면으로 돌아온다.
- * 비회원의 상태는 세션에 둔다(F-15, SimulatorSession).
+ * 비회원의 상태는 세션에 두고(F-15, SimulatorSession), 회원은 저장해 둔 상태를 불러온다(F-16).
  */
 public class SimulatorController implements Controller {
 
 	private final SimulatorService simulatorService = new PickupSimulatorService();
+	private final MemberGachaService memberGachaService = new PickupMemberGachaService();
 
 	@Override
 	public String handleRequest(HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -33,6 +38,10 @@ public class SimulatorController implements Controller {
 		}
 		HttpSession session = request.getSession();
 		GachaState state = SimulatorSession.state(session);
+		MemberVO member = Login.member(request);
+		if (member != null) {
+			memberGachaService.load(member.getId(), banner, state);
+		}
 		BannerProgress progress = state.progress(bannerId);
 		long gameId = banner.getDetail().getGameId();
 		CurrencySetup setup = simulatorService.getCurrencySetup(gameId);

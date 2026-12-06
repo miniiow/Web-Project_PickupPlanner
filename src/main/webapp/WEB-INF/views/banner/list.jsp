@@ -23,14 +23,6 @@
 		</select>
 	</div>
 	<div class="field">
-		<label for="server">서버</label>
-		<select id="server" name="server">
-			<c:forEach var="s" items="${servers}">
-				<option value="${s.id}" ${s.id == server.id ? 'selected' : ''}><c:out value="${s.name}"/></option>
-			</c:forEach>
-		</select>
-	</div>
-	<div class="field">
 		<label for="type">배너 종류</label>
 		<select id="type" name="type">
 			<option value="">전체</option>
@@ -59,7 +51,6 @@
 
 <p class="result-info">
 	<c:out value="${server.name}"/> 일정 기준, 배너 ${result.total}개
-	<c:if test="${!server.base}"><span class="hint">(기준 서버가 아닌 일정을 보고 있습니다)</span></c:if>
 </p>
 
 <c:choose>
@@ -83,11 +74,12 @@
 			<h2 class="banner-name">
 				<c:url var="detailUrl" value="/banner/detail.do">
 					<c:param name="id" value="${b.id}"/>
-					<c:param name="server" value="${server.id}"/>
 				</c:url>
 				<a href="${detailUrl}"><c:out value="${b.name}"/></a>
 			</h2>
 			<c:url var="simUrl" value="/gacha/simulator.do"><c:param name="banner" value="${b.id}"/></c:url>
+			<c:if test="${not empty b.imagePath}"><img class="banner-art" src="${ctx}/image/view.do?path=${b.imagePath}" alt="" loading="lazy" onerror="this.remove()"></c:if>
+			<c:if test="${fn:startsWith(b.imagePath, 'bannercn/')}"><p class="hint art-source">중국 서버 공지 그림 · 출처 PRTS(prts.wiki), CC BY-NC-SA</p></c:if>
 			<p class="banner-date">${b.startText} ~ ${b.endText}
 				· <a href="${detailUrl}">출현 목록</a> · <a href="${simUrl}">뽑기</a></p>
 			<c:if test="${not empty b.note}"><p class="banner-note"><c:out value="${b.note}"/></p></c:if>
@@ -118,7 +110,6 @@
 		<nav class="pager">
 			<c:url var="pageBase" value="/banner/list.do">
 				<c:param name="game" value="${game.id}"/>
-				<c:param name="server" value="${server.id}"/>
 				<c:param name="type" value="${search.typeId}"/>
 				<c:param name="period" value="${search.period}"/>
 				<c:param name="q" value="${search.keyword}"/>

@@ -50,6 +50,48 @@
 </section>
 
 <section class="panel">
+	<h2 class="section-title">공지에서 배너 그림 가져오기</h2>
+	<c:choose>
+	<c:when test="${!bannerArt}">
+		<p class="message">이 게임은 배너 공지 그림 주소가 설정(/WEB-INF/import/게임코드.properties 의 image.banner.*)에 없습니다.</p>
+	</c:when>
+	<c:otherwise>
+		<p class="hint">한국 서버 게임 공지의 그림을 먼저 쓰고, 한국 공지에 없는 배너는 중국 서버 공지 그림(PRTS 위키, CC BY-NC-SA)을 씁니다.
+			중국판을 쓰던 배너는 한국 공지가 올라온 뒤 다시 누르면 바뀝니다. 직접 올린 이미지는 바꾸지 않습니다.
+			한국 공지는 지금 공지 중인 것만 볼 수 있으니 새 배너가 열릴 때마다 눌러 주세요. 이미지의 저작권은 게임 회사에 있습니다.</p>
+		<form method="post" action="${ctx}/admin/image/bulk.do" enctype="multipart/form-data" class="inline-form add-form"
+			onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').textContent='받는 중…';">
+			<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${game.id}">
+			<input type="hidden" name="type" value="banner">
+			<button type="submit" class="button small">가져오기</button>
+		</form>
+	</c:otherwise>
+	</c:choose>
+</section>
+
+<section class="panel">
+	<h2 class="section-title">재화 아이콘 한꺼번에 가져오기</h2>
+	<c:choose>
+	<c:when test="${empty currencyImageSources}">
+		<p class="message">이 게임은 재화 아이콘 주소가 설정(/WEB-INF/import/게임코드.properties 의 image.currency.url.1)에 없습니다.</p>
+	</c:when>
+	<c:otherwise>
+		<p class="hint">재화의 외부 ID에 대응하는 파일을 아래 주소에서 받아 이미지 폴더에 저장합니다. 이미지의 저작권은 게임 회사에 있습니다.</p>
+		<ul class="hint mono source-list">
+			<c:forEach var="src" items="${currencyImageSources}"><li><c:out value="${src}"/></li></c:forEach>
+		</ul>
+		<form method="post" action="${ctx}/admin/image/bulk.do" enctype="multipart/form-data" class="inline-form add-form"
+			onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').textContent='받는 중…';">
+			<input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="game" value="${game.id}">
+			<input type="hidden" name="type" value="currency">
+			<label><input type="checkbox" name="onlyMissing" value="Y" checked> 이미지가 없는 재화만</label>
+			<button type="submit" class="button small">가져오기</button>
+		</form>
+	</c:otherwise>
+	</c:choose>
+</section>
+
+<section class="panel">
 	<h2 class="section-title">이미지 올리기</h2>
 	<p class="hint">게임 이미지의 저작권은 게임 회사에 있어 이미지 파일은 저장소에 올리지 않고 서버 폴더에 둡니다(DB에는 위치만 저장).
 		지금 폴더: <span class="mono"><c:out value="${imageDir}"/></span> (환경 변수 PICKUP_IMAGE_DIR 로 바꿀 수 있음)<br>

@@ -30,6 +30,12 @@ public class ObtainedCharacter implements Serializable {
 		this.firstPullNo = pullNo;
 	}
 
+	/** 저장해 둔 값으로 되살린다(회원). */
+	ObtainedCharacter(CharacterVO character, boolean pickup, int pullNo, int count) {
+		this(character, pickup, pullNo);
+		this.count = count;
+	}
+
 	void add(CharacterVO character, boolean pickup) {
 		count++;
 		this.pickup |= pickup;

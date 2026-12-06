@@ -15,6 +15,7 @@ import java.util.Map;
 
 import pickup.common.db.DBUtil;
 import pickup.common.db.DataAccessException;
+import pickup.common.db.Sql;
 
 /** {@link ImportDao} 의 Oracle 구현 */
 public class ImportOracleDao implements ImportDao {
@@ -145,6 +146,19 @@ public class ImportOracleDao implements ImportDao {
 		} catch (SQLException e) {
 			throw new DataAccessException("가져오기 기록 저장 실패", e);
 		}
+	}
+
+	@Override
+	public Map<String, EventScheduleRow> findEventSchedules(long gameId) {
+		Map<String, EventScheduleRow> map = new HashMap<>();
+		Sql.query("SELECT s.server_id, e.external_id, e.name, s.start_at, s.end_at, s.confirmed FROM game_event e"
+				+ " JOIN event_schedule s ON s.event_id = e.event_id"
+				+ " WHERE e.game_id = ? AND e.external_id IS NOT NULL",
+				rs -> map.put(rs.getLong("server_id") + ":" + rs.getString("external_id"),
+						new EventScheduleRow(rs.getString("name"), rs.getTimestamp("start_at").toLocalDateTime(),
+								rs.getTimestamp("end_at").toLocalDateTime(), "Y".equals(rs.getString("confirmed")))),
+				gameId);
+		return map;
 	}
 
 	@Override
@@ -408,6 +422,66 @@ public class ImportOracleDao implements ImportDao {
 			}
 			ps.executeBatch();
 		}
+	}
+
+	@Override
+	public void updateAvailWeight(Connection conn, long bannerId, long characterId, BigDecimal weight)
+			throws SQLException {
+		try (PreparedStatement ps = conn.prepareStatement(
+				"UPDATE banner_avail SET weight = ? WHERE banner_id = ? AND character_id = ?")) {
+			ps.setBigDecimal(1, weight);
+			ps.setLong(2, bannerId);
+			ps.setLong(3, characterId);
+			ps.executeUpdate();
+		}
+	}
+
+	@Override
+	public Long findEventId(Connection conn, long gameId, String externalId) throws SQLException {
+		try (PreparedStatement ps = conn.prepareStatement(
+				"SELECT event_id FROM game_event WHERE game_id = ? AND external_id = ?")) {
+			Sql.bind(ps, gameId, externalId);
+			try (ResultSet rs = ps.executeQuery()) {
+				return rs.next() ? rs.getLong(1) : null;
+			}
+		}
+	}
+
+	@Override
+	public long insertEvent(Connection conn, long gameId, String externalId, String name) throws SQLException {
+		return Sql.insert(conn, "INSERT INTO game_event (game_id, external_id, name, status) VALUES (?, ?, ?, 'PENDING')",
+				"event_id", gameId, externalId, cut(name, 200));
+	}
+
+	@Override
+	public void updateEventName(Connection conn, long eventId, String name) throws SQLException {
+		Sql.update(conn, "UPDATE game_event SET name = ? WHERE event_id = ?", cut(name, 200), eventId);
+	}
+
+	@Override
+	public Boolean findEventConfirmed(Connection conn, long eventId, long serverId) throws SQLException {
+		try (PreparedStatement ps = conn.prepareStatement(
+				"SELECT confirmed FROM event_schedule WHERE event_id = ? AND server_id = ?")) {
+			Sql.bind(ps, eventId, serverId);
+			try (ResultSet rs = ps.executeQuery()) {
+				return rs.next() ? "Y".equals(rs.getString(1)) : null;
+			}
+		}
+	}
+
+	@Override
+	public void upsertEventSchedule(Connection conn, long eventId, long serverId, LocalDateTime start,
+			LocalDateTime end, boolean confirmed) throws SQLException {
+		Timestamp from = Timestamp.valueOf(start);
+		Timestamp to = Timestamp.valueOf(end);
+		String flag = confirmed ? "Y" : "N";
+		Sql.update(conn, "MERGE INTO event_schedule s"
+				+ " USING (SELECT ? AS event_id, ? AS server_id FROM dual) x"
+				+ " ON (s.event_id = x.event_id AND s.server_id = x.server_id)"
+				+ " WHEN MATCHED THEN UPDATE SET s.start_at = ?, s.end_at = ?, s.confirmed = ?"
+				+ " WHEN NOT MATCHED THEN INSERT (event_id, server_id, start_at, end_at, confirmed)"
+				+ " VALUES (x.event_id, x.server_id, ?, ?, ?)",
+				eventId, serverId, from, to, flag, from, to, flag);
 	}
 
 	// ------------------------------------------------------------

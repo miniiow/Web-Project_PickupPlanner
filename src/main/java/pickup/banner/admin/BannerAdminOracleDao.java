@@ -342,8 +342,8 @@ public class BannerAdminOracleDao implements BannerAdminDao {
 
 	@Override
 	public int copyAvail(long fromBannerId, long toBannerId) throws SQLException {
-		return update("INSERT INTO banner_avail (banner_id, character_id)"
-				+ " SELECT ?, a.character_id FROM banner_avail a"
+		return update("INSERT INTO banner_avail (banner_id, character_id, weight)"
+				+ " SELECT ?, a.character_id, a.weight FROM banner_avail a"
 				+ " WHERE a.banner_id = ?"
 				+ " AND NOT EXISTS (SELECT 1 FROM banner_avail x WHERE x.banner_id = ? AND x.character_id = a.character_id)",
 				toBannerId, fromBannerId, toBannerId);

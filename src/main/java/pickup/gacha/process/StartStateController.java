@@ -15,6 +15,11 @@ import pickup.gacha.engine.GachaState;
 public class StartStateController extends SimulatorProcessController {
 
 	@Override
+	protected boolean changesState() {
+		return true;
+	}
+
+	@Override
 	protected String process(HttpServletRequest request, SimBanner banner, GachaState state, HttpSession session) {
 		Set<Long> obtained = new HashSet<>();
 		String[] values = request.getParameterValues("obtained");

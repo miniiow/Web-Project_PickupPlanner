@@ -71,7 +71,7 @@ public class SourceConfig {
 	/**
 	 * 이미지 주소 틀 목록(image.{kind}.url.1, .2 …). {id} 자리에 외부 ID 가 들어간다. 없으면 빈 목록.
 	 *
-	 * @param kind character 등
+	 * @param kind character, currency
 	 */
 	public java.util.List<String> imageUrls(String kind) {
 		java.util.List<String> urls = new java.util.ArrayList<>();
@@ -84,6 +84,18 @@ public class SourceConfig {
 		return urls;
 	}
 
+	/** 주소 틀의 {id} 에 넣을 파일 이름(image.{kind}.file.{외부 ID}). 적지 않았으면 외부 ID 그대로 */
+	public String imageFile(String kind, String externalId) {
+		String file = props.getProperty("image." + kind + ".file." + externalId);
+		return file == null || file.isBlank() ? externalId : file.trim();
+	}
+
+	/** 설정 값. 없거나 비어 있으면 null */
+	public String get(String key) {
+		String value = props.getProperty(key);
+		return value == null || value.isBlank() ? null : value.trim();
+	}
+
 	/** 계정 연동 도우미 주소(F-56). 없으면 null (그 게임은 연동하지 않는다) */
 	public String linkUrl() {
 		String url = props.getProperty("link.url");
@@ -93,6 +105,15 @@ public class SourceConfig {
 	/** 연동 도우미에 넘길 서버 이름(명일방주 한국: kr) */
 	public String linkServer() {
 		return props.getProperty("link.server", "").trim();
+	}
+
+	/** 다른 서버 이벤트 일정 + 이 일수 = 기준 서버 예상 일정. 설정이 없으면 0(만들지 않음) */
+	public int eventLeadDays() {
+		try {
+			return Integer.parseInt(props.getProperty("event.leadDays", "0").trim());
+		} catch (NumberFormatException e) {
+			return 0;
+		}
 	}
 
 	public int sinceDays() {

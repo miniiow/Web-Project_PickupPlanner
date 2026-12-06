@@ -52,6 +52,16 @@ public class RarityGroupVO {
 		return others;
 	}
 
+	/** 가중치가 없는 보통 캐릭터 한 명. 화면의 "1명당 확률"에 쓴다. 모두 가중치가 있으면 첫 번째 */
+	public CharacterVO getNormalOther() {
+		for (CharacterVO other : others) {
+			if (other.getWeight().compareTo(BigDecimal.ONE) == 0) {
+				return other;
+			}
+		}
+		return others.isEmpty() ? null : others.get(0);
+	}
+
 	public int getTotalCount() {
 		return pickups.size() + others.size();
 	}

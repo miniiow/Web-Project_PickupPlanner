@@ -51,6 +51,11 @@ public abstract class LinkPageController implements Controller {
 		return new Context(game, bannerId);
 	}
 
+	/** 확률 계산 화면에서 왔으면 거기로 돌아간다. */
+	protected static boolean fromProbability(HttpServletRequest request) {
+		return "probability".equals(request.getParameter("from"));
+	}
+
 	protected static boolean consented(HttpSession session) {
 		return Boolean.TRUE.equals(session.getAttribute(CONSENT));
 	}
@@ -75,6 +80,7 @@ public abstract class LinkPageController implements Controller {
 		request.setAttribute("linkMessage", message);
 		request.setAttribute("linkError", error);
 		request.setAttribute("codeSentTo", email);
+		request.setAttribute("fromProbability", fromProbability(request));
 		return VIEW;
 	}
 }

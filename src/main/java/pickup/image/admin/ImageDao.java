@@ -4,6 +4,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 import pickup.common.util.Option;
+import pickup.image.source.BannerArtSource;
 
 /** 이미지 위치(image_path) 조회·저장(F-54). 대상 표는 이 클래스 안에서만 정한다. */
 public interface ImageDao {
@@ -28,12 +29,22 @@ public interface ImageDao {
 	/** 이름이 같은 캐릭터 ID */
 	List<Long> findCharacterIds(long gameId, String name);
 
-	/** 이미지 일괄 가져오기 대상 캐릭터. path 는 지금 이미지 위치(없으면 null) */
-	public record CharacterTarget(long id, String externalId, String name, String path) {
+	/** 이미지 일괄 가져오기 대상(캐릭터, 재화). path 는 지금 이미지 위치(없으면 null) */
+	public record ImportTarget(long id, String externalId, String name, String path) {
 	}
 
-	/** 외부 ID 가 있는 캐릭터. onlyMissing 이면 이미지가 없는 캐릭터만 */
-	List<CharacterTarget> findCharacterTargets(long gameId, boolean onlyMissing);
+	/**
+	 * 외부 ID 가 있는 대상. onlyMissing 이면 이미지가 없는 것만
+	 *
+	 * @param type character 또는 currency
+	 */
+	List<ImportTarget> findImportTargets(String type, long gameId, boolean onlyMissing);
+
+	/** 배너의 서버별 일정과 지금 이미지 위치(없으면 null) */
+	public record BannerRow(BannerArtSource.Schedule schedule, String path) {
+	}
+
+	List<BannerRow> findBannerSchedules(long gameId);
 
 	int countCharactersWithImage(long gameId);
 }

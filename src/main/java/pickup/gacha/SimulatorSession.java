@@ -47,6 +47,13 @@ public final class SimulatorSession {
 		session.setAttribute(STATE, state);
 	}
 
+	/** 로그인할 때 비회원의 천장 상태와 뽑기 결과를 버린다(F-02). */
+	public static void discard(HttpSession session) {
+		session.removeAttribute(STATE);
+		session.removeAttribute(LAST_RESULTS);
+		session.removeAttribute(FLASH);
+	}
+
 	/** 게임 ID → 보유 재화 */
 	@SuppressWarnings("unchecked")
 	public static HashMap<Long, Wallet> wallets(HttpSession session) {

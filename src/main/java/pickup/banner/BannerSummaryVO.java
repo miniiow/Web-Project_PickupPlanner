@@ -7,7 +7,7 @@ import java.util.List;
 import pickup.banner.character.CharacterVO;
 import pickup.common.util.DateText;
 
-/** 배너 목록(F-59)의 한 줄. 일정은 목록에서 고른 서버의 일정이다. */
+/** 배너 목록(F-59)의 한 줄. 일정은 기준 서버의 일정이다. */
 public class BannerSummaryVO {
 
 	/** 배너 기간과 지금 시각을 비교한 상태 */
@@ -34,6 +34,7 @@ public class BannerSummaryVO {
 	private final LocalDateTime endAt;
 	private final boolean confirmed;
 	private Period period;
+	private String imagePath;
 	private final List<CharacterVO> pickups = new ArrayList<>();
 
 	public BannerSummaryVO(long id, String name, String note, String typeCode, String typeName,
@@ -95,6 +96,15 @@ public class BannerSummaryVO {
 
 	public void setPeriod(Period period) {
 		this.period = period;
+	}
+
+	/** 이미지 폴더 안의 위치. 등록한 이미지가 없으면 null */
+	public String getImagePath() {
+		return imagePath;
+	}
+
+	public void setImagePath(String imagePath) {
+		this.imagePath = imagePath;
 	}
 
 	public List<CharacterVO> getPickups() {

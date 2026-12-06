@@ -2,12 +2,9 @@
 <!-- 모든 요청(*.do)은 DispatcherServlet(@WebServlet)이 받아 HandlerMapping 의 컨트롤러로 보낸다. 여기에는 어노테이션으로 정할 수 없는 설정만 둔다. -->
 <web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
-         version="6.1">
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
 	<display-name>PickupPlanner</display-name>
-
-	<request-character-encoding>UTF-8</request-character-encoding>
-	<response-character-encoding>UTF-8</response-character-encoding>
 
 	<welcome-file-list>
 		<welcome-file>index.jsp</welcome-file>

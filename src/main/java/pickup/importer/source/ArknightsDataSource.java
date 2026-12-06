@@ -28,6 +28,7 @@ import pickup.common.util.Json;
  * rarityRank 는 0 부터라서 1 을 더해 등급(rank_no)으로 쓴다(5 → 6성).</li>
  * <li>한국·중국 짝짓기: 한정은 limitParam.limitedCharId, 콜라보는 linkageParam.guaranteeTarget6Char 가 같은 배너끼리
  * 시작일 순서대로 짝짓는다. 표준은 한국이 중국 순서를 따르지 않아 짝짓지 않는다.</li>
+ * <li>krActivity, cnActivity 의 basicInfo: 이벤트 이름·일정. 이벤트 ID 는 두 서버가 같아서 그대로 짝이 된다.</li>
  * </ul>
  */
 public class ArknightsDataSource implements GameDataSource {
@@ -52,6 +53,7 @@ public class ArknightsDataSource implements GameDataSource {
 
 		for (ImportData.Banner b : cn) {
 			fillDetail(b, details.get(b.externalId));
+			targetFirst(b, keys.get(b));
 		}
 		pair(kr, cn, keys);
 		data.getBanners().addAll(kr);
@@ -64,7 +66,54 @@ public class ArknightsDataSource implements GameDataSource {
 		}
 
 		loadCharacters(data, files, needInfo, knownUnreleased);
+		loadEvents(data, config, files, cutoff);
 		return data;
+	}
+
+	/** 이벤트 파일을 못 읽어도 배너는 가져올 수 있도록 경고만 남긴다. */
+	private static void loadEvents(ImportData data, SourceConfig config, SourceFiles files, long cutoff) {
+		if (config.url("krActivity") == null || config.url("cnActivity") == null) {
+			return;
+		}
+		try {
+			Map<String, Object> kr = Json.obj(Json.obj(Json.parse(files.get("krActivity"))), "basicInfo");
+			Map<String, Object> cn = Json.obj(Json.obj(Json.parse(files.get("cnActivity"))), "basicInfo");
+			if (kr == null || cn == null) {
+				data.getWarnings().add("이벤트 데이터의 형식이 달라 이벤트 일정은 가져오지 않았습니다.");
+				return;
+			}
+			events(data, KR, kr, null, 0, cutoff, config.zone(KR));
+			events(data, CN, cn, kr.keySet(), config.eventLeadDays(), cutoff, config.zone(CN));
+		} catch (IOException | IllegalArgumentException e) {
+			data.getWarnings().add("이벤트 일정은 가져오지 못했습니다: " + e.getMessage());
+		}
+	}
+
+	/**
+	 * @param baseIds 기준 서버에 이미 있는 이벤트 ID. 기준 서버 자신을 읽을 때는 null
+	 * @param leadDays 기준 서버 예상 일정 = 이 서버 일정 + 이 일수. 0 이면 만들지 않는다.
+	 */
+	private static void events(ImportData data, String server, Map<String, Object> infos, Set<String> baseIds,
+			int leadDays, long cutoff, ZoneId zone) {
+		List<ImportData.Event> list = new ArrayList<>();
+		for (Map.Entry<String, Object> e : infos.entrySet()) {
+			Map<String, Object> info = Json.obj(e.getValue());
+			String name = Json.str(info, "name");
+			Long start = Json.num(info, "startTime");
+			Long end = Json.num(info, "endTime");
+			// 끝나는 날이 따로 없는 상시 콘텐츠(2099년 등)는 이벤트 일정이 아니다.
+			if (name == null || start == null || end == null || end < start || end < cutoff
+					|| end - start > Duration.ofDays(365).getSeconds()) {
+				continue;
+			}
+			LocalDateTime from = LocalDateTime.ofInstant(Instant.ofEpochSecond(start), zone);
+			LocalDateTime to = LocalDateTime.ofInstant(Instant.ofEpochSecond(end), zone);
+			boolean predict = baseIds != null && leadDays > 0 && !baseIds.contains(e.getKey());
+			list.add(new ImportData.Event(server, e.getKey(), name, from, to,
+					predict ? from.plusDays(leadDays) : null, predict ? to.plusDays(leadDays) : null));
+		}
+		list.sort(Comparator.comparing(ImportData.Event::start));
+		data.getEvents().addAll(list);
 	}
 
 	private static List<ImportData.Banner> banners(String server, String json, Map<String, String> typeMap,
@@ -139,6 +188,16 @@ public class ArknightsDataSource implements GameDataSource {
 		}
 		b.avail.addAll(seen);
 
+		// PRTS 의 weight 는 100 이 보통 캐릭터 하나 몫이다(500 = 5배).
+		for (Object o : Json.list(info, "weightUpCharInfoList")) {
+			Map<String, Object> m = Json.obj(o);
+			BigDecimal weight = m == null ? null : Json.dec(m, "weight");
+			String id = m == null ? null : Json.str(m, "charId");
+			if (id != null && weight != null && weight.signum() > 0) {
+				b.availWeights.put(id, weight.divide(HUNDRED, 2, RoundingMode.HALF_UP));
+			}
+		}
+
 		for (Object o : Json.list(Json.obj(info, "upCharInfo"), "perCharList")) {
 			Map<String, Object> m = Json.obj(o);
 			if (m == null) {
@@ -156,6 +215,14 @@ public class ArknightsDataSource implements GameDataSource {
 					b.pickups.add(new ImportData.Pick(s, rank(m), weight));
 				}
 			}
+		}
+	}
+
+	/** 한정·콜라보 대상 캐릭터를 첫 번째 픽업으로 둔다(추가 지급 보장이 첫 번째 픽업을 준다). */
+	private static void targetFirst(ImportData.Banner b, String key) {
+		if (key != null) {
+			String target = key.substring(key.indexOf(':') + 1);
+			b.pickups.sort(Comparator.comparing((ImportData.Pick p) -> !p.characterId().equals(target)));
 		}
 	}
 
@@ -193,6 +260,7 @@ public class ArknightsDataSource implements GameDataSource {
 			c.pairExternalId = k.externalId;
 			k.pickups.addAll(c.pickups);
 			k.avail.addAll(c.avail);
+			k.availWeights.putAll(c.availWeights);
 			k.detailSource = c.detailSource;
 		}
 	}

@@ -28,6 +28,9 @@ public interface BannerDao {
 	/** 높은 등급부터 */
 	List<RuleRateVO> findRuleRates(long ruleId);
 
+	/** 사용자 화면에 보이는 배너 중 기준 서버 일정이 있는 것. 시작일이 늦은 것부터 */
+	List<BannerOptionVO> findOptions(long gameId);
+
 	boolean hasAvailList(long bannerId);
 
 	/** 배너별 출현 목록(banner_avail). 픽업 캐릭터도 들어 있다. */

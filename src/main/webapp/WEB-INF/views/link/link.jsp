@@ -2,6 +2,7 @@
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:choose>
+	<c:when test="${fromProbability}"><c:url var="backUrl" value="/probability/form.do"><c:if test="${not empty bannerId}"><c:param name="banner" value="${bannerId}"/></c:if></c:url></c:when>
 	<c:when test="${not empty bannerId}"><c:url var="backUrl" value="/gacha/simulator.do"><c:param name="banner" value="${bannerId}"/></c:url></c:when>
 	<c:otherwise><c:url var="backUrl" value="/banner/list.do"><c:param name="game" value="${game.id}"/></c:url></c:otherwise>
 </c:choose>
@@ -26,6 +27,7 @@
 		<form method="post" action="${ctx}/link/consent.do" class="inline-form">
 			<c:if test="${not empty bannerId}"><input type="hidden" name="banner" value="${bannerId}"></c:if>
 			<input type="hidden" name="game" value="${game.id}">
+				<c:if test="${fromProbability}"><input type="hidden" name="from" value="probability"></c:if>
 			<label><input type="checkbox" name="agree" value="Y" required> 위 내용을 확인했고 위험을 이해합니다.</label>
 			<button type="submit" class="button small">확인</button>
 		</form>
@@ -44,6 +46,7 @@
 			<form method="post" action="${ctx}/link/sendCode.do" class="inline-form add-form">
 				<c:if test="${not empty bannerId}"><input type="hidden" name="banner" value="${bannerId}"></c:if>
 				<input type="hidden" name="game" value="${game.id}">
+				<c:if test="${fromProbability}"><input type="hidden" name="from" value="probability"></c:if>
 				<input type="email" name="email" maxlength="254" placeholder="게임 계정 이메일" autocomplete="email" required value="${fn:escapeXml(codeSentTo)}">
 				<button type="submit" class="button small">인증 코드 보내기</button>
 			</form>
@@ -52,12 +55,14 @@
 		<c:if test="${not empty codeSentTo}">
 			<section class="panel">
 				<h2 class="section-title">2. 인증 코드 입력</h2>
-				<p class="hint"><c:out value="${codeSentTo}"/>로 받은 코드를 입력하면 보유 재화를 가져와 "내 재화로 뽑기"에 채웁니다. 처음에는 30초쯤 걸릴 수 있습니다.</p>
+				<p class="hint"><c:out value="${codeSentTo}"/>로 받은 코드를 입력하면 보유 재화를 가져와 시뮬레이터의 "내 재화로 뽑기"와 확률 계산에 채웁니다. 두 곳의 재화는 그 뒤로 따로 관리됩니다. 처음에는 30초쯤 걸릴 수 있습니다.</p>
 				<form method="post" action="${ctx}/link/fetch.do" class="inline-form add-form"
 					onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').textContent='가져오는 중…';">
 					<c:if test="${not empty bannerId}"><input type="hidden" name="banner" value="${bannerId}"></c:if>
 					<input type="hidden" name="game" value="${game.id}">
+				<c:if test="${fromProbability}"><input type="hidden" name="from" value="probability"></c:if>
 					<input type="hidden" name="email" value="${fn:escapeXml(codeSentTo)}">
+					<input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
 					<input type="text" name="code" maxlength="12" placeholder="인증 코드" autocomplete="one-time-code" inputmode="numeric" required>
 					<button type="submit" class="button small">재화 가져오기</button>
 				</form>

@@ -205,6 +205,13 @@ public class PickupSimulatorService implements SimulatorService {
 					}
 					case TARGET_REPEAT -> "대상을 얻지 못하면 " + (g.getTriggerCount() - progress.getSinceTarget(g.getId()))
 							+ "회 안에 확정됩니다.";
+					case BONUS_ONCE -> {
+						String gift = group.getPickups().get(0).getName();
+						yield progress.isGuaranteeUsed(g.getId()) || pulled >= g.getTriggerCount()
+								? "지났습니다."
+								: g.getTriggerCount() + "회째에 " + gift + "을(를) 추가로 받습니다. (남은 횟수 "
+										+ (g.getTriggerCount() - pulled) + "회)";
+					}
 					case RARITY_BY -> {
 						if (progress.isGuaranteeUsed(g.getId())) {
 							yield "사용했습니다.";

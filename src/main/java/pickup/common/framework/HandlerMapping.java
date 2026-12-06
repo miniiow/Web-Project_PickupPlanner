@@ -18,6 +18,20 @@ import pickup.banner.admin.item.PickupAddController;
 import pickup.banner.admin.item.PickupRemoveController;
 import pickup.banner.admin.item.PickupUpdateController;
 import pickup.common.web.ErrorController;
+import pickup.event.admin.AdminEventDeleteController;
+import pickup.event.admin.AdminEventFormController;
+import pickup.event.admin.AdminEventListController;
+import pickup.event.admin.AdminEventSaveController;
+import pickup.income.admin.AdminIncomeDeleteController;
+import pickup.income.admin.AdminIncomeListController;
+import pickup.income.admin.AdminIncomeSaveController;
+import pickup.shop.admin.AdminPackageDeleteController;
+import pickup.shop.admin.AdminPackageFormController;
+import pickup.shop.admin.AdminPackageListController;
+import pickup.shop.admin.AdminPackageSaveController;
+import pickup.shop.admin.AdminProductDeleteController;
+import pickup.shop.admin.AdminProductListController;
+import pickup.shop.admin.AdminProductSaveController;
 import pickup.gacha.SimulatorController;
 import pickup.gacha.process.PullController;
 import pickup.gacha.process.PullModeController;
@@ -44,6 +58,21 @@ import pickup.link.LinkSendCodeController;
 import pickup.member.LoginController;
 import pickup.member.LoginProcessController;
 import pickup.member.LogoutController;
+import pickup.member.DeleteProcessController;
+import pickup.member.JoinController;
+import pickup.member.JoinProcessController;
+import pickup.member.MyPageController;
+import pickup.member.UpdateProcessController;
+import pickup.planner.PlanListController;
+import pickup.planner.PlanLoadController;
+import pickup.planner.PlanSaveController;
+import pickup.planner.PlannerFormController;
+import pickup.probability.ProbabilityFormController;
+import pickup.probability.ProbabilityWalletController;
+import pickup.record.RecordDeleteController;
+import pickup.record.RecordDetailController;
+import pickup.record.RecordListController;
+import pickup.record.StatsController;
 import pickup.rule.admin.AdminRuleDeleteController;
 import pickup.rule.admin.AdminRuleFormController;
 import pickup.rule.admin.AdminRuleListController;
@@ -77,6 +106,16 @@ public class HandlerMapping {
 		process("/gacha/wallet.do", new WalletController());
 		process("/gacha/start.do", new StartStateController());
 
+		// 획득 확률 계산
+		mappings.put("/probability/form.do", new ProbabilityFormController());
+		process("/probability/wallet.do", new ProbabilityWalletController());
+
+		// 재화 플래너
+		mappings.put("/planner/form.do", new PlannerFormController());
+		process("/planner/saveProcess.do", new PlanSaveController());
+		mappings.put("/planner/list.do", new PlanListController());
+		mappings.put("/planner/load.do", new PlanLoadController());
+
 		// 게임 계정 연동(실험적)
 		mappings.put("/link/form.do", new LinkFormController());
 		process("/link/consent.do", new LinkConsentController());
@@ -87,6 +126,19 @@ public class HandlerMapping {
 		mappings.put("/member/login.do", new LoginController());
 		process("/member/loginProcess.do", new LoginProcessController());
 		mappings.put("/member/logout.do", new LogoutController());
+
+		// 회원가입·내 정보·탈퇴
+		mappings.put("/member/join.do", new JoinController());
+		process("/member/joinProcess.do", new JoinProcessController());
+		mappings.put("/member/my.do", new MyPageController());
+		process("/member/updateProcess.do", new UpdateProcessController());
+		process("/member/deleteProcess.do", new DeleteProcessController());
+
+		// 회원: 뽑기 기록·통계
+		mappings.put("/record/list.do", new RecordListController());
+		mappings.put("/record/detail.do", new RecordDetailController());
+		process("/record/deleteProcess.do", new RecordDeleteController());
+		mappings.put("/record/stats.do", new StatsController());
 
 		// 관리자: 배너·픽업·출현 목록
 		mappings.put("/admin/banner/list.do", new AdminBannerListController());
@@ -117,6 +169,22 @@ public class HandlerMapping {
 		process("/admin/game/save.do", new AdminGameSaveController());
 		process("/admin/game/settingSave.do", new AdminSettingSaveController());
 		process("/admin/game/settingDelete.do", new AdminSettingDeleteController());
+
+		// 관리자: 정기 수입·이벤트·패키지·판매 구간
+		mappings.put("/admin/income/list.do", new AdminIncomeListController());
+		process("/admin/income/save.do", new AdminIncomeSaveController());
+		process("/admin/income/delete.do", new AdminIncomeDeleteController());
+		mappings.put("/admin/event/list.do", new AdminEventListController());
+		mappings.put("/admin/event/form.do", new AdminEventFormController());
+		process("/admin/event/save.do", new AdminEventSaveController());
+		process("/admin/event/delete.do", new AdminEventDeleteController());
+		mappings.put("/admin/package/list.do", new AdminPackageListController());
+		mappings.put("/admin/package/form.do", new AdminPackageFormController());
+		process("/admin/package/save.do", new AdminPackageSaveController());
+		process("/admin/package/delete.do", new AdminPackageDeleteController());
+		mappings.put("/admin/product/list.do", new AdminProductListController());
+		process("/admin/product/save.do", new AdminProductSaveController());
+		process("/admin/product/delete.do", new AdminProductDeleteController());
 
 		// 관리자: 이미지
 		mappings.put("/admin/image/list.do", new AdminImageListController());

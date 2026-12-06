@@ -39,10 +39,15 @@ public class AdminImportListController implements Controller {
 			}
 			List<ImportItemView> characters = new ArrayList<>();
 			List<ImportItemView> banners = new ArrayList<>();
+			List<ImportItemView> events = new ArrayList<>();
 			for (ImportDao.ItemRow row : importService.getWaitingItems(game.getId())) {
 				ImportItemView view = new ImportItemView(row, serverCodes);
-				(view.isBanner() ? banners : characters).add(view);
+				(view.isBanner() ? banners : view.isEvent() ? events : characters).add(view);
 			}
+			events.sort((a, b) -> {
+				int s = a.getServerCode().compareTo(b.getServerCode());
+				return s != 0 ? s : a.getPeriod().compareTo(b.getPeriod());
+			});
 			banners.sort((a, b) -> {
 				int s = a.getServerCode().compareTo(b.getServerCode());
 				return s != 0 ? s : a.getPeriod().compareTo(b.getPeriod());
@@ -51,6 +56,7 @@ public class AdminImportListController implements Controller {
 			request.setAttribute("batches", importService.getRecentBatches(game.getId()));
 			request.setAttribute("characterItems", characters);
 			request.setAttribute("bannerItems", banners);
+			request.setAttribute("eventItems", events);
 			request.setAttribute("fileKeys", ImportService.FILE_KEYS);
 		}
 		AdminFlash.moveToRequest(request);

@@ -1,0 +1,18 @@
+<%-- 아래 taglib 선언은 이클립스 검사용이다. 실행할 때는 taglibs.jspf 가 이미 붙어 있다. --%>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%-- 서버별 일정 입력. item 은 event 또는 pkg (없으면 새 항목) --%>
+<c:forEach var="s" items="${servers}">
+	<c:set var="sch" value="${empty item ? null : item.schedules[s.id]}"/>
+	<c:set var="startName" value="start_${s.id}"/>
+	<c:set var="endName" value="end_${s.id}"/>
+	<c:set var="okName" value="confirmed_${s.id}"/>
+	<fieldset>
+		<legend><c:out value="${s.name}"/>${s.base ? ' (기준)' : ' (참고)'}</legend>
+		<div class="form-grid">
+			<label>시작 <input type="datetime-local" name="${startName}" value="${fn:escapeXml(not empty formError ? param[startName] : sch.startAt)}"></label>
+			<label>끝 <input type="datetime-local" name="${endName}" value="${fn:escapeXml(not empty formError ? param[endName] : sch.endAt)}"></label>
+		</div>
+		<label class="check"><input type="checkbox" name="${okName}" value="Y" ${(not empty formError ? param[okName] == 'Y' : sch.confirmed) ? 'checked' : ''}> 확정 일정</label>
+	</fieldset>
+</c:forEach>

@@ -1,0 +1,34 @@
+<%-- 작은 배너 그림이 보이는 선택 목록. 부르기 전에 banners 와 selectedBannerId 를 둔다. 값은 banner 파라미터로 보낸다. --%>
+<c:set var="selectedBanner" value="${null}"/>
+<c:forEach var="b" items="${banners}"><c:if test="${b.id == selectedBannerId}"><c:set var="selectedBanner" value="${b}"/></c:if></c:forEach>
+<details class="banner-picker">
+	<summary aria-labelledby="banner-label">
+		<span class="picker-current">
+			<c:choose>
+				<c:when test="${empty selectedBanner}">배너를 고르세요</c:when>
+				<c:otherwise>
+					<c:choose>
+						<c:when test="${not empty selectedBanner.imagePath}"><img class="picker-img" src="${pageContext.request.contextPath}/image/view.do?path=${selectedBanner.imagePath}" alt="" onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/img/no-image.svg'"></c:when>
+						<c:otherwise><span class="picker-img"></span></c:otherwise>
+					</c:choose>
+					<span><c:out value="${selectedBanner.startText}"/>&#32;·&#32;<c:out value="${selectedBanner.name}"/>${selectedBanner.confirmed ? '' : ' (예상)'}</span>
+				</c:otherwise>
+			</c:choose>
+		</span>
+	</summary>
+	<ul class="picker-list" role="radiogroup" aria-labelledby="banner-label">
+		<c:forEach var="b" items="${banners}">
+			<li><label class="picker-option">
+				<input type="radio" name="banner" value="${b.id}" ${b.id == selectedBannerId ? 'checked' : ''}>
+				<span class="picker-content">
+					<c:choose>
+						<c:when test="${not empty b.imagePath}"><img class="picker-img" src="${pageContext.request.contextPath}/image/view.do?path=${b.imagePath}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/img/no-image.svg'"></c:when>
+						<c:otherwise><span class="picker-img"></span></c:otherwise>
+					</c:choose>
+					<span><c:out value="${b.startText}"/>&#32;·&#32;<c:out value="${b.name}"/>${b.confirmed ? '' : ' (예상)'}</span>
+				</span>
+			</label></li>
+		</c:forEach>
+	</ul>
+</details>
+<script src="${pageContext.request.contextPath}/js/banner-picker.js" defer></script>

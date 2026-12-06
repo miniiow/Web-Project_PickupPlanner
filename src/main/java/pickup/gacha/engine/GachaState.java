@@ -39,6 +39,12 @@ public class GachaState implements Serializable {
 		return progresses.computeIfAbsent(bannerId, id -> new BannerProgress());
 	}
 
+	/** 저장해 둔 상태(회원)로 이 배너의 천장 횟수와 진행을 바꾼다(F-16). */
+	public void restore(GachaRuleVO rule, long bannerId, int missCount, BannerProgress progress) {
+		setMissCount(rule, bannerId, missCount);
+		progresses.put(bannerId, progress);
+	}
+
 	/** 배너 진행을 지운다. 천장 횟수는 GROUP 범위이면 다른 배너와 함께 쓰므로 그대로 둔다. */
 	public void resetBanner(GachaRuleVO rule, long bannerId) {
 		progresses.remove(bannerId);
@@ -64,7 +70,7 @@ public class GachaState implements Serializable {
 		progress.getObtainedPickups().addAll(obtainedPickups);
 		for (RuleGuaranteeVO g : rule.getGuarantees()) {
 			switch (g.getKind()) {
-				case PICKUP_ONCE -> {
+				case PICKUP_ONCE, BONUS_ONCE -> {
 					if (pullCount >= g.getTriggerCount()) {
 						progress.markGuaranteeUsed(g.getId());
 					}

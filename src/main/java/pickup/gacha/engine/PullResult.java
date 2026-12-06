@@ -1,6 +1,7 @@
 package pickup.gacha.engine;
 
 import java.io.Serializable;
+import java.util.List;
 
 import pickup.banner.character.CharacterVO;
 
@@ -8,6 +9,11 @@ import pickup.banner.character.CharacterVO;
 public class PullResult implements Serializable {
 
 	private static final long serialVersionUID = 1L;
+
+	/** 이 뽑기와 함께 추가로 받은 캐릭터(BONUS_ONCE) */
+	public record Bonus(long characterId, String name, String rarityName, int rankNo, String imagePath,
+			String description) implements Serializable {
+	}
 
 	private final int pullNo;
 	private final long characterId;
@@ -20,8 +26,9 @@ public class PullResult implements Serializable {
 	private final boolean top;
 	private final String guarantee;
 	private final String imagePath;
+	private final List<Bonus> bonuses;
 
-	PullResult(int pullNo, CharacterVO character, boolean pickup, boolean top, String guarantee) {
+	PullResult(int pullNo, CharacterVO character, boolean pickup, boolean top, String guarantee, List<Bonus> bonuses) {
 		this.pullNo = pullNo;
 		this.characterId = character.getId();
 		this.name = character.getName();
@@ -33,6 +40,12 @@ public class PullResult implements Serializable {
 		this.top = top;
 		this.guarantee = guarantee;
 		this.imagePath = character.getImagePath();
+		this.bonuses = List.copyOf(bonuses);
+	}
+
+	/** 추가로 받은 캐릭터. 없으면 빈 목록 */
+	public List<Bonus> getBonuses() {
+		return bonuses == null ? List.of() : bonuses;
 	}
 
 	/** 이 배너에서 몇 번째 뽑기인지 */

@@ -12,7 +12,7 @@ import pickup.game.ServerVO;
 
 /**
  * 게임·배너 선택(F-07)과 배너 목록 조회(F-59).
- * GET /banner/list.do. 파라미터: game, server, type, q(배너·캐릭터 이름), period(CURRENT/UPCOMING/ENDED), page
+ * GET /banner/list.do. 파라미터: game, type, q(배너·캐릭터 이름), period(CURRENT/UPCOMING/ENDED), page
  */
 public class BannerListController implements Controller {
 
@@ -41,7 +41,8 @@ public class BannerListController implements Controller {
 			return VIEW;
 		}
 
-		ServerVO server = pickServer(servers, Params.toLong(request.getParameter("server")));
+		// 목록은 기준 서버(목록의 첫 번째) 일정만 보여 준다.
+		ServerVO server = servers.get(0);
 		request.setAttribute("server", server);
 
 		BannerSearchVO search = new BannerSearchVO();
@@ -72,17 +73,5 @@ public class BannerListController implements Controller {
 			}
 		}
 		return games.get(0);
-	}
-
-	/** 고른 서버가 없으면 기준 서버(목록의 첫 번째) */
-	private static ServerVO pickServer(List<ServerVO> servers, Long id) {
-		if (id != null) {
-			for (ServerVO server : servers) {
-				if (server.getId() == id) {
-					return server;
-				}
-			}
-		}
-		return servers.get(0);
 	}
 }

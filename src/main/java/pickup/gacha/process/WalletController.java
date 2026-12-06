@@ -1,45 +1,29 @@
 package pickup.gacha.process;
 
-import java.util.HashMap;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
-import pickup.common.web.Params;
 import pickup.gacha.SimBanner;
 import pickup.gacha.SimulatorSession;
 import pickup.gacha.engine.GachaState;
-import pickup.gacha.engine.Wallet;
-import pickup.game.CurrencySetup;
-import pickup.game.CurrencyVO;
+import pickup.member.security.Login;
+import pickup.wallet.PickupWalletService;
+import pickup.wallet.WalletService;
 
-/** 보유 재화 입력(F-14). POST /gacha/wallet.do (banner, cur_재화ID). 0 이상의 정수만 받는다(Sec-005). */
+/** 시뮬레이터 보유 재화 입력(F-14). POST /gacha/wallet.do (banner, cur_재화ID). 회원은 DB 에도 저장한다. */
 public class WalletController extends SimulatorProcessController {
 
-	/** 재화 입력의 최대값(Sec-005) */
-	private static final long MAX_AMOUNT = 1_000_000_000L;
+	private final WalletService walletService = new PickupWalletService();
 
 	@Override
 	protected String process(HttpServletRequest request, SimBanner banner, GachaState state, HttpSession session) {
 		long gameId = banner.getDetail().getGameId();
-		CurrencySetup setup = simulatorService.getCurrencySetup(gameId);
-		Wallet wallet = new Wallet();
-		for (CurrencyVO currency : setup.getCurrencies()) {
-			String raw = request.getParameter("cur_" + currency.getId());
-			if (raw == null || raw.isBlank()) {
-				wallet.setBalance(currency.getId(), 0); // 입력하지 않은 재화는 0
-				continue;
-			}
-			Long amount = Params.toLong(raw.replace(",", ""));
-			if (amount == null || amount < 0 || amount > MAX_AMOUNT) {
-				return currency.getName() + " 수량은 0부터 " + MAX_AMOUNT + "까지의 정수로 입력해 주세요.";
-			}
-			wallet.setBalance(currency.getId(), amount);
+		WalletService.Parsed parsed = walletService.read(request, simulatorService.getCurrencySetup(gameId));
+		if (parsed.problem() != null) {
+			return parsed.problem();
 		}
-		HashMap<Long, Wallet> wallets = SimulatorSession.wallets(session);
-		wallets.put(gameId, wallet);
-		SimulatorSession.saveWallets(session, wallets);
+		boolean saved = walletService.put(session, Login.member(request), WalletService.SIM, gameId, parsed.wallet());
 		SimulatorSession.setMode(session, SimulatorSession.MODE_WALLET);
-		return "보유 재화를 저장했습니다.";
+		return saved ? "보유 재화를 저장했습니다." : "보유 재화를 계정에 저장하지 못했습니다. 로그아웃하면 사라집니다.";
 	}
 }

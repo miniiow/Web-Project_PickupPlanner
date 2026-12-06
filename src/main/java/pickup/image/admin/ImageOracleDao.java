@@ -6,6 +6,7 @@ import java.util.Map;
 
 import pickup.common.db.Sql;
 import pickup.common.util.Option;
+import pickup.image.source.BannerArtSource;
 
 /** {@link ImageDao} 의 Oracle 구현 */
 public class ImageOracleDao implements ImageDao {
@@ -70,11 +71,24 @@ public class ImageOracleDao implements ImageDao {
 	}
 
 	@Override
-	public List<CharacterTarget> findCharacterTargets(long gameId, boolean onlyMissing) {
-		return Sql.query("SELECT character_id, external_id, name, image_path FROM game_character"
-				+ " WHERE game_id = ? AND external_id IS NOT NULL" + (onlyMissing ? " AND image_path IS NULL" : "")
-				+ " ORDER BY character_id",
-				rs -> new CharacterTarget(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4)), gameId);
+	public List<ImportTarget> findImportTargets(String type, long gameId, boolean onlyMissing) {
+		String[] t = TARGETS.get(type);
+		return Sql.query("SELECT " + t[1] + ", external_id, name, image_path FROM " + t[0] + " WHERE " + t[2]
+				+ " = ? AND external_id IS NOT NULL" + (onlyMissing ? " AND image_path IS NULL" : "")
+				+ " ORDER BY " + t[1],
+				rs -> new ImportTarget(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4)), gameId);
+	}
+
+	@Override
+	public List<BannerRow> findBannerSchedules(long gameId) {
+		return Sql.query("SELECT b.banner_id, v.code, t.code, b.name, s.start_at, b.image_path FROM banner b"
+				+ " JOIN banner_type t ON t.banner_type_id = b.banner_type_id"
+				+ " JOIN banner_schedule s ON s.banner_id = b.banner_id"
+				+ " JOIN server v ON v.server_id = s.server_id"
+				+ " WHERE b.game_id = ? ORDER BY b.banner_id, v.server_id",
+				rs -> new BannerRow(new BannerArtSource.Schedule(rs.getLong(1), rs.getString(2), rs.getString(3),
+						rs.getString(4), rs.getTimestamp(5).toLocalDateTime()), rs.getString(6)),
+				gameId);
 	}
 
 	@Override

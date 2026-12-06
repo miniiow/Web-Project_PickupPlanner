@@ -27,6 +27,7 @@ public class BannerDetailVO {
 	private final String ruleName;
 	private final String poolCode;
 	private AvailSource availSource;
+	private String imagePath;
 	private final List<BannerScheduleVO> schedules = new ArrayList<>();
 	private final List<RarityGroupVO> rarityGroups = new ArrayList<>();
 
@@ -90,6 +91,15 @@ public class BannerDetailVO {
 
 	public void setAvailSource(AvailSource availSource) {
 		this.availSource = availSource;
+	}
+
+	/** 이미지 폴더 안의 위치. 등록한 이미지가 없으면 null */
+	public String getImagePath() {
+		return imagePath;
+	}
+
+	public void setImagePath(String imagePath) {
+		this.imagePath = imagePath;
 	}
 
 	public List<BannerScheduleVO> getSchedules() {

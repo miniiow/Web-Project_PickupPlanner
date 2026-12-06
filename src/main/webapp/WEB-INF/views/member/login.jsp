@@ -16,7 +16,7 @@
 		</label>
 		<button type="submit" class="button">로그인</button>
 	</form>
-	<p class="hint">1차 구현에는 회원가입이 없어 관리자만 로그인합니다. 시뮬레이터와 배너 목록은 로그인 없이 쓸 수 있습니다.</p>
+	<p class="hint">아직 계정이 없으면 <a href="${pageContext.request.contextPath}/member/join.do">회원가입</a>. 시뮬레이터, 확률 계산, 재화 플래너는 로그인 없이 쓸 수 있습니다.</p>
 </section>
 
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

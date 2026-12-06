@@ -11,6 +11,11 @@ import pickup.gacha.engine.GachaState;
 public class ResetController extends SimulatorProcessController {
 
 	@Override
+	protected boolean changesState() {
+		return true;
+	}
+
+	@Override
 	protected String process(HttpServletRequest request, SimBanner banner, GachaState state, HttpSession session) {
 		long bannerId = banner.getDetail().getId();
 		if (banner.getRule() != null) {

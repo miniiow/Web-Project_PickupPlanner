@@ -4,7 +4,8 @@
 <c:set var="walletMode" value="${mode == 'WALLET'}"/>
 
 <c:url var="detailUrl" value="/banner/detail.do"><c:param name="id" value="${banner.id}"/></c:url>
-<p class="back-link"><a href="${detailUrl}">← 배너 출현 목록</a></p>
+<c:url var="probabilityUrl" value="/probability/form.do"><c:param name="game" value="${banner.gameId}"/><c:param name="banner" value="${banner.id}"/></c:url>
+<p class="back-link"><a href="${detailUrl}">← 배너 출현 목록</a> · <a href="${probabilityUrl}">이 배너의 확률 계산</a></p>
 
 <section class="panel">
 	<div class="banner-head">
@@ -12,6 +13,8 @@
 		<span class="hint"><c:out value="${banner.gameName}"/></span>
 	</div>
 	<h1 class="page-title"><c:out value="${banner.name}"/></h1>
+	<c:if test="${not empty banner.imagePath}"><img class="banner-art" src="${ctx}/image/view.do?path=${banner.imagePath}" alt="" loading="lazy" onerror="this.remove()"></c:if>
+	<c:if test="${fn:startsWith(banner.imagePath, 'bannercn/')}"><p class="hint art-source">중국 서버 공지 그림 · 출처 PRTS(prts.wiki), CC BY-NC-SA</p></c:if>
 	<c:if test="${not empty pickups}">
 		<ul class="chip-list pickup-line">
 		<c:forEach var="ch" items="${pickups}">
@@ -71,7 +74,7 @@
 			<details>
 				<summary class="section-title">시작 상태 정하기</summary>
 				<form method="post" action="${ctx}/gacha/start.do" class="stack-form">
-					<input type="hidden" name="banner" value="${banner.id}">
+					<input type="hidden" name="banner" value="${banner.id}"><input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
 					<label>지금 천장 횟수 <span class="hint">(<c:out value="${sim.pityRarityName}"/> 없이 뽑은 횟수, 0~${maxMiss})</span>
 						<input type="number" name="miss" min="0" max="${maxMiss}" step="1" value="${missCount}" required>
 					</label>
@@ -83,7 +86,7 @@
 							<legend>이 배너에서 이미 얻은 픽업</legend>
 							<c:forEach var="p" items="${pickups}">
 								<label class="check"><input type="checkbox" name="obtained" value="${p.id}" ${obtained.contains(p.id) ? 'checked' : ''}>
-									<c:out value="${p.rarityName}"/> <c:out value="${p.name}"/></label>
+									<c:out value="${p.rarityName}"/>&#32;<c:out value="${p.name}"/></label>
 							</c:forEach>
 						</fieldset>
 					</c:if>
@@ -97,7 +100,7 @@
 	<section class="panel sim-actions">
 		<%-- 뽑기 방식 (F-13 자유 뽑기, F-14 내 재화로 뽑기) --%>
 		<form method="post" action="${ctx}/gacha/mode.do" class="mode-tabs">
-			<input type="hidden" name="banner" value="${banner.id}">
+			<input type="hidden" name="banner" value="${banner.id}"><input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
 			<button type="submit" name="mode" value="FREE" class="tab ${walletMode ? '' : 'active'}">자유 뽑기</button>
 			<button type="submit" name="mode" value="WALLET" class="tab ${walletMode ? 'active' : ''}">내 재화로 뽑기</button>
 		</form>
@@ -108,9 +111,9 @@
 		</c:when>
 		<c:when test="${walletMode}">
 			<form method="post" action="${ctx}/gacha/wallet.do" class="wallet-form">
-				<input type="hidden" name="banner" value="${banner.id}">
+				<input type="hidden" name="banner" value="${banner.id}"><input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
 				<c:forEach var="cur" items="${currencySetup.currencies}">
-					<label><c:out value="${cur.name}"/>
+					<label><span><c:if test="${not empty cur.imagePath}"><img class="currency-img" src="${ctx}/image/view.do?path=${cur.imagePath}" alt="" onerror="this.remove()"> </c:if><c:out value="${cur.name}"/></span>
 						<input type="number" name="cur_${cur.id}" min="0" step="1"
 							value="${wallet == null ? '' : wallet.balances[cur.id]}" placeholder="0">
 					</label>
@@ -133,16 +136,23 @@
 		</c:choose>
 
 		<form method="post" action="${ctx}/gacha/pull.do" class="pull-buttons">
-			<input type="hidden" name="banner" value="${banner.id}">
+			<input type="hidden" name="banner" value="${banner.id}"><input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
 			<button type="submit" name="times" value="1" class="button big">1회 뽑기</button>
 			<button type="submit" name="times" value="10" class="button big">10회 뽑기</button>
 		</form>
 		<form method="post" action="${ctx}/gacha/reset.do" class="reset-form"
 			onsubmit="return confirm('이 배너의 뽑기 진행을 지울까요?');">
-			<input type="hidden" name="banner" value="${banner.id}">
+			<input type="hidden" name="banner" value="${banner.id}"><input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
 			<button type="submit" class="button ghost">처음부터</button>
 		</form>
-		<p class="hint">로그인하지 않으면 뽑기 상태와 입력한 재화는 브라우저를 닫을 때까지만 유지됩니다.</p>
+		<c:choose>
+			<c:when test="${not empty sessionScope.loginMember}">
+				<p class="hint">천장 상태와 뽑기 기록은 계정에 저장됩니다. 입력한 재화는 로그아웃할 때까지만 유지됩니다.</p>
+			</c:when>
+			<c:otherwise>
+				<p class="hint">로그인하지 않으면 뽑기 상태와 입력한 재화는 브라우저를 닫을 때까지만 유지됩니다.</p>
+			</c:otherwise>
+		</c:choose>
 
 		<c:if test="${not empty lastResults}">
 			<h2 class="section-title">결과 <span class="hint">(${fn:length(lastResults)}회)</span></h2>
@@ -161,6 +171,19 @@
 						<c:if test="${not empty r.guarantee}"><span class="result-guarantee" title="${fn:escapeXml(r.guarantee)}">보장</span></c:if>
 						<span class="result-no">${r.pullNo}회째</span>
 					</li>
+					<c:forEach var="b" items="${r.bonuses}">
+						<li class="result-card bonus rank-${b.rankNo()}">
+							<c:choose>
+								<c:when test="${not empty b.imagePath()}"><c:set var="imgSrc" value="${ctx}/image/view.do?path=${b.imagePath()}"/></c:when>
+								<c:otherwise><c:set var="imgSrc" value="${ctx}/img/no-image.svg"/></c:otherwise>
+							</c:choose>
+							<img class="result-img" src="${imgSrc}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${ctx}/img/no-image.svg'">
+							<span class="result-rarity"><c:out value="${b.rarityName()}"/></span>
+							<span class="result-name"><c:out value="${b.name()}"/></span>
+							<span class="result-guarantee" title="${fn:escapeXml(b.description())}">추가 지급</span>
+							<span class="result-no">${r.pullNo}회 보상</span>
+						</li>
+					</c:forEach>
 				</c:forEach>
 			</ol>
 		</c:if>

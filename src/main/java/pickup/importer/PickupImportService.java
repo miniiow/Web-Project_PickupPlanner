@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -89,12 +90,14 @@ public class PickupImportService implements ImportService {
 
 		List<ImportDao.NewItem> items = new ArrayList<>();
 		List<String> warnings = new ArrayList<>(data.getWarnings());
-		int[] counts = new int[4]; // 캐릭터 새/바뀜, 배너 새/바뀜
+		int[] counts = new int[6]; // 캐릭터 새/바뀜, 배너 새/바뀜, 이벤트 새/바뀜
 		compareCharacters(data, characters, unreleased, items, counts);
 		compareBanners(gameId, data, items, warnings, counts);
+		compareEvents(gameId, data, items, counts);
 
-		String message = String.format("캐릭터 새로 %d·바뀜 %d, 배너 새로 %d·바뀜 %d (읽은 배너 %d개)",
-				counts[0], counts[1], counts[2], counts[3], data.getBanners().size());
+		String message = String.format("캐릭터 새로 %d·바뀜 %d, 배너 새로 %d·바뀜 %d, 이벤트 새로 %d·바뀜 %d (읽은 배너 %d개, 이벤트 %d개)",
+				counts[0], counts[1], counts[2], counts[3], counts[4], counts[5], data.getBanners().size(),
+				data.getEvents().size());
 		long batchId = importDao.insertBatch(gameId, source, memberId, "SUCCESS", message);
 		if (!items.isEmpty()) {
 			importDao.insertItems(gameId, batchId, items);
@@ -174,6 +177,66 @@ public class PickupImportService implements ImportService {
 		}
 	}
 
+	/**
+	 * 앞으로의 계획에 필요한 것만 새 항목으로 둔다. 기준 서버는 아직 끝나지 않았거나 예상 일정을 넣어 둔 이벤트,
+	 * 다른 서버는 기준 서버 예상 일정이 아직 지나지 않은 이벤트
+	 */
+	private void compareEvents(long gameId, ImportData data, List<ImportDao.NewItem> items, int[] counts) {
+		List<ServerVO> servers = gameDao.findServers(gameId);
+		Map<String, Long> serverIds = new HashMap<>();
+		for (ServerVO s : servers) {
+			serverIds.put(s.getCode(), s.getId());
+		}
+		Long baseId = servers.isEmpty() ? null : servers.get(0).getId();
+		Map<String, ImportDao.EventScheduleRow> schedules = importDao.findEventSchedules(gameId);
+		Set<String> known = new HashSet<>();
+		schedules.keySet().forEach(key -> known.add(key.substring(key.indexOf(':') + 1)));
+		LocalDateTime now = LocalDateTime.now();
+
+		for (ImportData.Event e : data.getEvents()) {
+			Long serverId = serverIds.get(e.serverCode());
+			if (serverId == null) {
+				continue;
+			}
+			ImportDao.EventScheduleRow row = schedules.get(serverId + ":" + e.externalId());
+			boolean base = serverId.equals(baseId);
+			Map<String, Object> payload = new LinkedHashMap<>();
+			payload.put("name", e.name());
+			payload.put("server", e.serverCode());
+			payload.put("start", e.start().toString());
+			payload.put("end", e.end().toString());
+			if (e.expectedStart() != null) {
+				payload.put("expectedStart", e.expectedStart().toString());
+				payload.put("expectedEnd", e.expectedEnd().toString());
+			}
+			if (row == null) {
+				boolean needed = base ? !e.end().isBefore(now) || known.contains(e.externalId())
+						: e.expectedEnd() != null && !e.expectedEnd().isBefore(now);
+				if (needed) {
+					items.add(new ImportDao.NewItem(ENTITY_EVENT, serverId, e.externalId(), NEW, Json.write(payload)));
+					counts[4]++;
+				}
+				continue;
+			}
+			// 관리자 화면은 분 단위로 저장하므로 분까지만 비교한다.
+			boolean changed = !sameMinute(row.start(), e.start()) || !sameMinute(row.end(), e.end())
+					|| !row.confirmed() || (base && !Objects.equals(row.name(), e.name()));
+			if (changed) {
+				Map<String, Object> prev = new LinkedHashMap<>();
+				prev.put("name", row.name());
+				prev.put("start", row.start().toString());
+				prev.put("end", row.end().toString());
+				payload.put("prev", prev);
+				items.add(new ImportDao.NewItem(ENTITY_EVENT, serverId, e.externalId(), CHANGED, Json.write(payload)));
+				counts[5]++;
+			}
+		}
+	}
+
+	private static boolean sameMinute(LocalDateTime a, LocalDateTime b) {
+		return a.truncatedTo(ChronoUnit.MINUTES).equals(b.truncatedTo(ChronoUnit.MINUTES));
+	}
+
 	private static Map<String, Object> bannerPayload(ImportData.Banner b) {
 		Map<String, Object> payload = new LinkedHashMap<>();
 		payload.put("name", b.name);
@@ -192,6 +255,7 @@ public class PickupImportService implements ImportService {
 		}
 		payload.put("pickups", pickups);
 		payload.put("avail", new ArrayList<>(b.avail));
+		payload.put("availWeights", new LinkedHashMap<String, Object>(b.availWeights));
 		payload.put("pairServer", b.pairServerCode);
 		payload.put("pairExternalId", b.pairExternalId);
 		payload.put("detailSource", b.detailSource);
@@ -226,7 +290,9 @@ public class PickupImportService implements ImportService {
 				items.add(item);
 			}
 		}
-		items.sort((a, b) -> Boolean.compare(ENTITY_BANNER.equals(a.entityType()), ENTITY_BANNER.equals(b.entityType())));
+		// 배너가 캐릭터를 찾을 수 있도록 캐릭터를 먼저 반영한다.
+		items.sort((a, b) -> Boolean.compare(!ENTITY_CHARACTER.equals(a.entityType()),
+				!ENTITY_CHARACTER.equals(b.entityType())));
 
 		Context ctx = new Context(gameId);
 		List<String> messages = new ArrayList<>();
@@ -235,9 +301,11 @@ public class PickupImportService implements ImportService {
 			try (Connection conn = DBUtil.getConnection()) {
 				conn.setAutoCommit(false);
 				try {
-					String note = ENTITY_CHARACTER.equals(item.entityType())
-							? applyCharacter(conn, ctx, item)
-							: applyBanner(conn, ctx, item);
+					String note = switch (item.entityType()) {
+						case ENTITY_CHARACTER -> applyCharacter(conn, ctx, item);
+						case ENTITY_EVENT -> applyEvent(conn, ctx, item);
+						default -> applyBanner(conn, ctx, item);
+					};
 					importDao.markItem(conn, item.id(), "APPLIED", memberId);
 					conn.commit();
 					applied++;
@@ -402,6 +470,30 @@ public class PickupImportService implements ImportService {
 		return join(note, detail);
 	}
 
+	/** 이벤트 일정을 넣는다. 보상과 상태는 관리자가 정한 것을 바꾸지 않는다. */
+	private String applyEvent(Connection conn, Context ctx, ImportDao.ItemRow item) throws SQLException {
+		Map<String, Object> p = Json.obj(Json.parse(item.payload()));
+		long serverId = item.serverId();
+		boolean base = Objects.equals(ctx.baseServerId, serverId);
+		String name = Json.str(p, "name");
+		Long eventId = importDao.findEventId(conn, ctx.gameId, item.externalId());
+		boolean created = eventId == null;
+		if (created) {
+			eventId = importDao.insertEvent(conn, ctx.gameId, item.externalId(), name);
+		} else if (base) {
+			importDao.updateEventName(conn, eventId, name);
+		}
+		importDao.upsertEventSchedule(conn, eventId, serverId, LocalDateTime.parse(Json.str(p, "start")),
+				LocalDateTime.parse(Json.str(p, "end")), true);
+		String expected = Json.str(p, "expectedStart");
+		if (!base && ctx.baseServerId != null && expected != null
+				&& !Boolean.TRUE.equals(importDao.findEventConfirmed(conn, eventId, ctx.baseServerId))) {
+			importDao.upsertEventSchedule(conn, eventId, ctx.baseServerId, LocalDateTime.parse(expected),
+					LocalDateTime.parse(Json.str(p, "expectedEnd")), false);
+		}
+		return created ? "확인 대기(PENDING) 이벤트로 만들었습니다. 이벤트 관리에서 보상을 넣고 사용으로 바꿔 주세요." : null;
+	}
+
 	/** 기준 서버 일정이 예상(N)이면 다른 서버 일정에 맞춰 다시 계산한다. */
 	private void updateExpected(Connection conn, Context ctx, ImportDao.TypeInfo type, long bannerId,
 			LocalDateTime start, LocalDateTime end) throws SQLException {
@@ -448,6 +540,16 @@ public class PickupImportService implements ImportService {
 				}
 			}
 			importDao.insertAvail(conn, bannerId, new ArrayList<>(ids));
+			Map<String, Object> weights = Json.obj(p, "availWeights");
+			if (weights != null) {
+				for (String externalId : weights.keySet()) {
+					Long id = importDao.findCharacterId(conn, ctx.gameId, externalId);
+					BigDecimal weight = Json.dec(weights, externalId);
+					if (id != null && weight != null && weight.signum() > 0) {
+						importDao.updateAvailWeight(conn, bannerId, id, weight);
+					}
+				}
+			}
 		}
 		return missing > 0 ? "DB에 없는 캐릭터 " + missing + "명은 넣지 못했습니다(캐릭터 항목을 먼저 반영하세요)." : null;
 	}

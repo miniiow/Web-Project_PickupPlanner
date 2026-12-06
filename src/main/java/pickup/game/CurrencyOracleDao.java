@@ -16,13 +16,13 @@ public class CurrencyOracleDao implements CurrencyDao {
 		CurrencySetup setup = new CurrencySetup();
 		try (Connection conn = DBUtil.getConnection()) {
 			try (PreparedStatement ps = conn.prepareStatement(
-					"SELECT currency_id, code, name, sort_order FROM currency"
+					"SELECT currency_id, code, name, sort_order, image_path FROM currency"
 							+ " WHERE game_id = ? AND active = 'Y' ORDER BY sort_order, currency_id")) {
 				ps.setLong(1, gameId);
 				try (ResultSet rs = ps.executeQuery()) {
 					while (rs.next()) {
 						setup.getCurrencies().add(new CurrencyVO(rs.getLong("currency_id"), rs.getString("code"),
-								rs.getString("name"), rs.getInt("sort_order")));
+								rs.getString("name"), rs.getInt("sort_order"), rs.getString("image_path")));
 					}
 				}
 			}

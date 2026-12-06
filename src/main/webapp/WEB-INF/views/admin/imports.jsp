@@ -29,8 +29,8 @@
 <%-- 가져오기 실행 (F-51 자동, F-50 파일) --%>
 <section class="panel">
 	<h2 class="section-title">가져오기 실행</h2>
-	<p class="hint">공개 게임 데이터에서 배너와 캐릭터를 읽어, 지금 DB와 다른 것만 아래 확인 목록에 넣습니다. 반영하기 전에는 사용자 화면에 나타나지 않습니다.
-		캐릭터 표(각 약 20MB)는 모르는 캐릭터가 있을 때만 받으므로 처음에는 시간이 걸릴 수 있습니다.</p>
+	<p class="hint">공개 게임 데이터에서 배너·캐릭터·이벤트 일정을 읽어, 지금 DB와 다른 것만 아래 확인 목록에 넣습니다. 반영하기 전에는 사용자 화면에 나타나지 않습니다.
+		이벤트 파일(약 20MB씩)은 매번 받고 캐릭터 표는 모르는 캐릭터가 있을 때만 받으므로 시간이 걸릴 수 있습니다.</p>
 	<form method="post" action="${ctx}/admin/import/run.do" enctype="multipart/form-data" class="stack-form"
 		onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').textContent='가져오는 중…';">
 		<input type="hidden" name="_csrf" value="${csrf}">
@@ -66,9 +66,9 @@
 
 <%-- 확인 대기 목록 (F-52) 과 반영·제외 (F-53) --%>
 <section class="panel">
-	<h2 class="section-title">확인 대기 <span class="hint">(캐릭터 ${fn:length(characterItems)}건, 배너 ${fn:length(bannerItems)}건)</span></h2>
+	<h2 class="section-title">확인 대기 <span class="hint">(캐릭터 ${fn:length(characterItems)}건, 배너 ${fn:length(bannerItems)}건, 이벤트 ${fn:length(eventItems)}건)</span></h2>
 	<c:choose>
-	<c:when test="${empty characterItems and empty bannerItems}">
+	<c:when test="${empty characterItems and empty bannerItems and empty eventItems}">
 		<p class="message">확인할 내용이 없습니다.</p>
 	</c:when>
 	<c:otherwise>
@@ -124,6 +124,27 @@
 						<td><c:out value="${empty it.pickupSummary ? '-' : it.pickupSummary}"/></td>
 						<td>${it.availCount > 0 ? it.availCount : '-'}<c:if test="${not empty it.detailSource}"> <span class="hint">(${it.detailSource})</span></c:if></td>
 						<td class="hint mono"><c:out value="${it.pair}"/></td>
+					</tr>
+				</c:forEach>
+				</tbody>
+			</table>
+		</c:if>
+
+		<c:if test="${not empty eventItems}">
+			<h3 class="sub-title">이벤트</h3>
+			<p class="hint">새 이벤트는 확인 대기(PENDING)로 만들어지므로 이벤트 관리에서 보상을 넣고 사용으로 바꿔야 재화 플래너에 나옵니다.</p>
+			<table class="table">
+				<thead><tr><th></th><th>구분</th><th>서버</th><th>이름</th><th>일정</th><th>한국 예상 일정</th></tr></thead>
+				<tbody>
+				<c:forEach var="it" items="${eventItems}">
+					<tr>
+						<td><input type="checkbox" name="item" value="${it.id}"></td>
+						<td><span class="badge ${it.newItem ? 'type' : 'expected'}">${it.newItem ? '새로' : '바뀜'}</span></td>
+						<td>${it.serverCode}</td>
+						<td><c:out value="${it.name}"/><div class="hint mono"><c:out value="${it.externalId}"/></div>
+							<c:if test="${not empty it.previous}"><div class="hint">이전: <c:out value="${it.previous}"/></div></c:if></td>
+						<td>${it.period}</td>
+						<td>${empty it.expected ? '-' : it.expected}</td>
 					</tr>
 				</c:forEach>
 				</tbody>

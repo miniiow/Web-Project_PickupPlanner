@@ -9,7 +9,7 @@ import pickup.member.security.AdminFilter;
 
 /**
  * 로그인 폼(F-02). GET /member/login.do. 처리는 LoginProcessController(/member/loginProcess.do).
- * 1차에는 회원가입이 없어서 관리자만 로그인한다.
+ * 회원과 관리자가 같은 화면으로 로그인한다.
  */
 public class LoginController implements Controller {
 

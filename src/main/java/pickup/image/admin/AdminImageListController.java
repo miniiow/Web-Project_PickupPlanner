@@ -36,7 +36,11 @@ public class AdminImageListController implements Controller {
 			request.setAttribute("characterNames", service.getCharacterNames(game.getId()));
 			request.setAttribute("characterCount", service.countCharacters(game.getId()));
 			request.setAttribute("characterImageCount", service.countCharactersWithImage(game.getId()));
-			request.setAttribute("imageSources", service.getCharacterImageSources(request.getServletContext(), game));
+			request.setAttribute("imageSources",
+					service.getImageSources(request.getServletContext(), game, "character"));
+			request.setAttribute("bannerArt", service.hasBannerArtSource(request.getServletContext(), game));
+			request.setAttribute("currencyImageSources",
+					service.getImageSources(request.getServletContext(), game, "currency"));
 			request.setAttribute("imageDir", service.getImageDir());
 		}
 		AdminFlash.moveToRequest(request);

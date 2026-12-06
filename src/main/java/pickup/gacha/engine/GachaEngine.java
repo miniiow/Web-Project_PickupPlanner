@@ -20,6 +20,7 @@ import pickup.rule.RuleRateVO;
  * <li>아니면 천장으로 올린 확률로 등급을 정한다.</li>
  * <li>등급 안에서 픽업 몫(share_rate)으로 픽업인지 정하고 캐릭터를 고른다. RARITY_BY 보장이 남아 있으면 픽업으로 정한다.</li>
  * <li>천장 횟수, 배너 진행, 보장 사용을 갱신한다.</li>
+ * <li>추가 지급(BONUS_ONCE)에 걸리면 결과와 별도로 하나 더 준다.</li>
  * </ol>
  */
 public class GachaEngine {
@@ -89,7 +90,7 @@ public class GachaEngine {
 				guaranteeNote = rarityBy.getDescription();
 			} else {
 				pickup = choosePickup(rule, group);
-				chosen = pickup ? pickWeighted(group.getPickups()) : pickUniform(group.getOthers());
+				chosen = pickWeighted(pickup ? group.getPickups() : group.getOthers());
 			}
 		}
 
@@ -108,7 +109,32 @@ public class GachaEngine {
 				progress.setSinceTarget(g.getId(), gotTarget ? 0 : progress.getSinceTarget(g.getId()) + 1);
 			}
 		}
-		return new PullResult(pullNo, chosen, pickup, top, guaranteeNote);
+		return new PullResult(pullNo, chosen, pickup, top, guaranteeNote,
+				giveBonuses(rule, byRarity, progress, pullNo));
+	}
+
+	/** 5. 추가 지급. 천장 횟수, 뽑은 횟수, 다른 보장은 바꾸지 않는다. */
+	private static List<PullResult.Bonus> giveBonuses(GachaRuleVO rule, Map<Long, RarityGroupVO> byRarity,
+			BannerProgress progress, int pullNo) {
+		List<PullResult.Bonus> bonuses = new ArrayList<>();
+		for (RuleGuaranteeVO g : rule.getGuarantees()) {
+			if (g.getKind() != RuleGuaranteeVO.Kind.BONUS_ONCE || pullNo != g.getTriggerCount()
+					|| progress.isGuaranteeUsed(g.getId())) {
+				continue;
+			}
+			RarityGroupVO group = g.getRarityId() == null ? null : byRarity.get(g.getRarityId());
+			if (group == null || group.getPickups().isEmpty()) {
+				continue;
+			}
+			CharacterVO gift = group.getPickups().get(0);
+			progress.markGuaranteeUsed(g.getId());
+			progress.countRarity(gift.getRarityId());
+			progress.recordCharacter(gift, true, pullNo);
+			progress.getObtainedPickups().add(gift.getId());
+			bonuses.add(new PullResult.Bonus(gift.getId(), gift.getName(), gift.getRarityName(), gift.getRankNo(),
+					gift.getImagePath(), g.getDescription()));
+		}
+		return bonuses;
 	}
 
 	/**
@@ -229,7 +255,7 @@ public class GachaEngine {
 		return list;
 	}
 
-	/** banner_pickup.weight 비율로 고른다. */
+	/** 픽업은 banner_pickup.weight, 그 밖은 banner_avail.weight 비율로 고른다. */
 	private CharacterVO pickWeighted(List<CharacterVO> list) {
 		double total = 0;
 		for (CharacterVO c : list) {
@@ -244,9 +270,5 @@ public class GachaEngine {
 			}
 		}
 		return list.get(list.size() - 1);
-	}
-
-	private CharacterVO pickUniform(List<CharacterVO> list) {
-		return list.get(random.nextInt(list.size()));
 	}
 }

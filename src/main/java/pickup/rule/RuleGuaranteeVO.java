@@ -10,7 +10,12 @@ public class RuleGuaranteeVO {
 		/** 대상 등급 픽업을 마지막으로 얻은 뒤 trigger_count 번째 뽑기에서 픽업 확정. 얻으면 다시 센다 */
 		TARGET_REPEAT,
 		/** 처음 trigger_count 회 안에 대상 등급 픽업을 못 얻었으면, 그 뒤 처음 나온 대상 등급은 픽업(1회) */
-		RARITY_BY
+		RARITY_BY,
+		/**
+		 * trigger_count 번째 뽑기를 하면 대상 등급의 첫 번째 픽업(sort_order)을 결과와 별도로 하나 더 준다(1회).
+		 * 뽑은 횟수와 천장에는 영향이 없다
+		 */
+		BONUS_ONCE
 	}
 
 	private final long id;

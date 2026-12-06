@@ -7,12 +7,14 @@ public class CurrencyVO {
 	private final String code;
 	private final String name;
 	private final int sortOrder;
+	private final String imagePath;
 
-	public CurrencyVO(long id, String code, String name, int sortOrder) {
+	public CurrencyVO(long id, String code, String name, int sortOrder, String imagePath) {
 		this.id = id;
 		this.code = code;
 		this.name = name;
 		this.sortOrder = sortOrder;
+		this.imagePath = imagePath;
 	}
 
 	public long getId() {
@@ -29,5 +31,10 @@ public class CurrencyVO {
 
 	public int getSortOrder() {
 		return sortOrder;
+	}
+
+	/** 이미지 폴더 안의 위치. 등록한 이미지가 없으면 null */
+	public String getImagePath() {
+		return imagePath;
 	}
 }

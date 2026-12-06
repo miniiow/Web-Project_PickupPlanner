@@ -13,8 +13,12 @@ public interface ImageService {
 	public record Result(boolean ok, String message) {
 	}
 
-	/** 설정 파일에 적힌 캐릭터 이미지 주소 틀. 없으면 빈 목록 */
-	List<String> getCharacterImageSources(ServletContext context, GameVO game);
+	/**
+	 * 설정 파일에 적힌 이미지 주소 틀. 없으면 빈 목록
+	 *
+	 * @param type character 또는 currency
+	 */
+	List<String> getImageSources(ServletContext context, GameVO game, String type);
 
 	/** 이미지가 있는 캐릭터 수 */
 	int countCharactersWithImage(long gameId);
@@ -26,6 +30,18 @@ public interface ImageService {
 	 * @param limit 최대 몇 명까지(시험용). null 이면 전부
 	 */
 	Result importCharacterImages(ServletContext context, GameVO game, boolean onlyMissing, Integer limit);
+
+	/** 재화 아이콘을 설정의 주소에서 한꺼번에 받아 이미지 폴더에 저장한다(F-54). */
+	Result importCurrencyImages(ServletContext context, GameVO game, boolean onlyMissing);
+
+	/**
+	 * 게임 공지의 배너 그림을 받아 줄여서 저장한다(F-54). 한국 서버 공지가 먼저이고, 없는 배너는 중국 서버 공지 그림을 쓴다.
+	 * 중국판을 쓰던 배너는 한국 공지가 올라오면 바꾼다. 직접 올린 이미지는 건드리지 않는다.
+	 */
+	Result importBannerImages(ServletContext context, GameVO game);
+
+	/** 설정에 배너 공지 그림 출처가 있는지 */
+	boolean hasBannerArtSource(ServletContext context, GameVO game);
 
 	List<ImageDao.ImageRow> getImages(long gameId);
 

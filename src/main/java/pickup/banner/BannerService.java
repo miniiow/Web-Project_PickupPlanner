@@ -15,6 +15,9 @@ public interface BannerService {
 
 	List<ServerVO> getServers(long gameId);
 
+	/** 확률 계산·플래너에서 고를 배너(기준 서버 일정) */
+	List<BannerOptionVO> getBannerOptions(long gameId);
+
 	List<BannerTypeVO> getBannerTypes(long gameId);
 
 	PageResult<BannerSummaryVO> searchBanners(BannerSearchVO search);

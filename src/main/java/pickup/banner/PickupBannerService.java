@@ -39,6 +39,11 @@ public class PickupBannerService implements BannerService {
 	}
 
 	@Override
+	public List<BannerOptionVO> getBannerOptions(long gameId) {
+		return bannerDao.findOptions(gameId);
+	}
+
+	@Override
 	public List<BannerTypeVO> getBannerTypes(long gameId) {
 		return gameDao.findBannerTypes(gameId);
 	}
@@ -131,7 +136,7 @@ public class PickupBannerService implements BannerService {
 	/**
 	 * 등급 확률을 캐릭터에게 나눈다.
 	 * 픽업 캐릭터들은 등급 확률 × 픽업 몫을 가중치(weight)대로 나누고,
-	 * 나머지 캐릭터들은 남은 확률을 똑같이 나눈다.
+	 * 나머지 캐릭터들은 남은 확률을 출현 가중치대로 나눈다(보통 모두 1).
 	 * 픽업이 아닌 캐릭터가 없으면 픽업 캐릭터가 등급 확률 전부를 나눈다.
 	 */
 	static void applyRates(RarityGroupVO group) {
@@ -163,10 +168,13 @@ public class PickupBannerService implements BannerService {
 			}
 		}
 		if (!others.isEmpty()) {
-			BigDecimal each = base.subtract(pickupTotal)
-					.divide(BigDecimal.valueOf(others.size()), RATE_SCALE, RoundingMode.HALF_UP);
+			BigDecimal rest = base.subtract(pickupTotal);
+			BigDecimal weightSum = BigDecimal.ZERO;
 			for (CharacterVO other : others) {
-				other.setRate(each);
+				weightSum = weightSum.add(other.getWeight());
+			}
+			for (CharacterVO other : others) {
+				other.setRate(rest.multiply(other.getWeight()).divide(weightSum, RATE_SCALE, RoundingMode.HALF_UP));
 			}
 		}
 	}

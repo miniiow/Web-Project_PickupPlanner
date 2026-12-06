@@ -18,9 +18,11 @@ public interface ImportService {
 
 	String ENTITY_CHARACTER = "CHARACTER";
 
+	String ENTITY_EVENT = "EVENT";
+
 	/** 파일로 올릴 수 있는 데이터 이름(설정의 url.이름과 같다) */
 	List<String> FILE_KEYS = List.of("krGacha", "cnGacha", "poolDetail", "krCharacter",
-			"cnCharacter");
+			"cnCharacter", "krActivity", "cnActivity");
 
 	public record RunResult(boolean ok, String message, List<String> warnings) {
 	}

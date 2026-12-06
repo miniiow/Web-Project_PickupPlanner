@@ -1,0 +1,15 @@
+<%-- 아래 taglib 선언은 이클립스 검사용이다. 실행할 때는 taglibs.jspf 가 이미 붙어 있다. --%>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<c:if test="${fn:length(games) > 1}">
+	<form method="get" class="search-form">
+		<div class="field"><label for="game">게임</label>
+			<select id="game" name="game" onchange="this.form.submit()">
+				<c:forEach var="g" items="${games}"><option value="${g.id}" ${g.id == game.id ? 'selected' : ''}><c:out value="${g.name}"/></option></c:forEach>
+			</select></div>
+		<button type="submit" class="button">보기</button>
+	</form>
+</c:if>
+<c:if test="${not empty flash}">
+	<section class="panel ${flashError ? 'form-error' : 'notice'}"><c:out value="${flash}"/></section>
+</c:if>

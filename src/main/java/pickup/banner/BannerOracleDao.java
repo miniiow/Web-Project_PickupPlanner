@@ -16,6 +16,7 @@ import java.util.Map;
 import pickup.banner.character.CharacterVO;
 import pickup.common.db.DBUtil;
 import pickup.common.db.DataAccessException;
+import pickup.common.db.Sql;
 import pickup.rule.RuleRateVO;
 
 /** {@link BannerDao} 의 Oracle 구현 */
@@ -51,7 +52,7 @@ public class BannerOracleDao implements BannerDao {
 	public List<BannerSummaryVO> findBanners(BannerSearchVO search, LocalDateTime now, int offset, int size) {
 		List<Object> params = new ArrayList<>();
 		String sql = "SELECT b.banner_id, b.name, b.note, bt.code AS type_code, bt.name AS type_name, "
-				+ "s.start_at, s.end_at, s.confirmed "
+				+ "s.start_at, s.end_at, s.confirmed, b.image_path "
 				+ listFromWhere(search, now, params)
 				+ " ORDER BY s.start_at DESC, b.banner_id DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
 		params.add(offset);
@@ -63,10 +64,12 @@ public class BannerOracleDao implements BannerDao {
 			bind(ps, params);
 			try (ResultSet rs = ps.executeQuery()) {
 				while (rs.next()) {
-					list.add(new BannerSummaryVO(rs.getLong("banner_id"), rs.getString("name"), rs.getString("note"),
+					BannerSummaryVO summary = new BannerSummaryVO(rs.getLong("banner_id"), rs.getString("name"), rs.getString("note"),
 							rs.getString("type_code"), rs.getString("type_name"),
 							toLocal(rs.getTimestamp("start_at")), toLocal(rs.getTimestamp("end_at")),
-							"Y".equals(rs.getString("confirmed"))));
+							"Y".equals(rs.getString("confirmed")));
+					summary.setImagePath(rs.getString("image_path"));
+					list.add(summary);
 				}
 			}
 		} catch (SQLException e) {
@@ -165,7 +168,7 @@ public class BannerOracleDao implements BannerDao {
 	public BannerDetailVO findBanner(long bannerId) {
 		String sql = "SELECT b.banner_id, b.game_id, g.name AS game_name, b.name, b.note,"
 				+ " bt.code AS type_code, bt.name AS type_name, bt.pool_code,"
-				+ " b.rule_id, gr.name AS rule_name"
+				+ " b.rule_id, gr.name AS rule_name, b.image_path"
 				+ " FROM banner b"
 				+ " JOIN game g ON g.game_id = b.game_id"
 				+ " JOIN banner_type bt ON bt.banner_type_id = b.banner_type_id"
@@ -179,10 +182,12 @@ public class BannerOracleDao implements BannerDao {
 				if (!rs.next()) {
 					return null;
 				}
-				return new BannerDetailVO(rs.getLong("banner_id"), rs.getLong("game_id"), rs.getString("game_name"),
+				BannerDetailVO detail = new BannerDetailVO(rs.getLong("banner_id"), rs.getLong("game_id"), rs.getString("game_name"),
 						rs.getString("name"), rs.getString("note"), rs.getString("type_code"),
 						rs.getString("type_name"), rs.getLong("rule_id"), rs.getString("rule_name"),
 						rs.getString("pool_code"));
+				detail.setImagePath(rs.getString("image_path"));
+				return detail;
 			}
 		} catch (SQLException e) {
 			throw new DataAccessException("배너 조회 실패", e);
@@ -250,13 +255,27 @@ public class BannerOracleDao implements BannerDao {
 
 	@Override
 	public List<CharacterVO> findAvailCharacters(long bannerId) {
-		String sql = "SELECT " + CHARACTER_COLUMNS
+		String sql = "SELECT a.weight, " + CHARACTER_COLUMNS
 				+ " FROM banner_avail a"
 				+ " JOIN game_character c ON c.character_id = a.character_id"
 				+ " JOIN rarity r ON r.rarity_id = c.rarity_id"
 				+ " WHERE a.banner_id = ? AND c.active = 'Y'"
 				+ " ORDER BY r.rank_no DESC, c.name";
-		return findCharacters(sql, "출현 목록 조회 실패", bannerId);
+		List<CharacterVO> list = new ArrayList<>();
+		try (Connection conn = DBUtil.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setLong(1, bannerId);
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					CharacterVO info = readCharacter(rs);
+					info.setWeight(rs.getBigDecimal("weight"));
+					list.add(info);
+				}
+			}
+		} catch (SQLException e) {
+			throw new DataAccessException("출현 목록 조회 실패", e);
+		}
+		return list;
 	}
 
 	@Override
@@ -305,5 +324,19 @@ public class BannerOracleDao implements BannerDao {
 
 	private static LocalDateTime toLocal(Timestamp ts) {
 		return ts == null ? null : ts.toLocalDateTime();
+	}
+
+	@Override
+	public List<BannerOptionVO> findOptions(long gameId) {
+		String sql = "SELECT b.banner_id, b.name, bt.name AS type_name, s.start_at, s.end_at, s.confirmed, b.image_path"
+				+ " FROM banner b"
+				+ " JOIN banner_type bt ON bt.banner_type_id = b.banner_type_id"
+				+ " JOIN banner_schedule s ON s.banner_id = b.banner_id"
+				+ " JOIN server sv ON sv.server_id = s.server_id AND sv.is_base = 'Y'"
+				+ " WHERE b.game_id = ? AND b.status = ?"
+				+ " ORDER BY s.start_at DESC, b.banner_id DESC";
+		return Sql.query(sql, rs -> new BannerOptionVO(rs.getLong("banner_id"), rs.getString("name"),
+				rs.getString("type_name"), toLocal(rs.getTimestamp("start_at")), toLocal(rs.getTimestamp("end_at")),
+				"Y".equals(rs.getString("confirmed")), rs.getString("image_path")), gameId, VISIBLE);
 	}
 }

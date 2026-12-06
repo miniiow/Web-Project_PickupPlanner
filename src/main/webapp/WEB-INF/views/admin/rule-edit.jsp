@@ -84,6 +84,7 @@
 		<li><b>PICKUP_ONCE</b>: 기준 횟수째 뽑기까지 대상 등급 픽업을 못 얻었으면 그 뽑기에서 픽업 확정(배너당 1회). "앞선 보장과 다른 캐릭터"를 고르면 아직 못 얻은 픽업 중에서 나옵니다.</li>
 		<li><b>TARGET_REPEAT</b>: 대상 등급 픽업을 마지막으로 얻은 뒤 기준 횟수째 뽑기에서 픽업 확정. 얻으면 다시 셉니다.</li>
 		<li><b>RARITY_BY</b>: 처음 기준 횟수 안에 대상 등급 픽업을 못 얻었으면, 그 뒤 처음 나오는 대상 등급은 픽업(1회).</li>
+		<li><b>BONUS_ONCE</b>: 기준 횟수째 뽑기를 하면 대상 등급의 첫 번째 픽업(픽업 순서가 가장 앞)을 하나 더 지급(1회). 천장에는 영향이 없습니다.</li>
 	</ul>
 	<input type="hidden" name="gcount" value="${fn:length(form.guarantees)}">
 	<table class="table">

@@ -32,6 +32,13 @@ public interface ImportDao {
 	/** "서버ID:배너ID" → 이미 있는 배너 일정 */
 	Map<String, ScheduleRow> findSchedules(long gameId);
 
+	/** 서버 일정으로 찾은 이벤트 */
+	public record EventScheduleRow(String name, LocalDateTime start, LocalDateTime end, boolean confirmed) {
+	}
+
+	/** "서버ID:이벤트ID" → 이미 있는 이벤트 일정 */
+	Map<String, EventScheduleRow> findEventSchedules(long gameId);
+
 	public record ItemRow(long id, long batchId, String entityType, Long serverId, String externalId,
 			String changeType, String payload, String status, LocalDateTime executedAt) {
 	}
@@ -86,4 +93,20 @@ public interface ImportDao {
 	void insertPickups(Connection conn, long bannerId, List<long[]> characterIdAndOrder, List<BigDecimal> weights) throws SQLException;
 
 	void insertAvail(Connection conn, long bannerId, List<Long> characterIds) throws SQLException;
+
+	void updateAvailWeight(Connection conn, long bannerId, long characterId, BigDecimal weight) throws SQLException;
+
+	Long findEventId(Connection conn, long gameId, String externalId) throws SQLException;
+
+	/** 확인 대기(PENDING) 상태로 만든다. 관리자가 보상을 넣고 사용(ACTIVE)으로 바꾼다. */
+	long insertEvent(Connection conn, long gameId, String externalId, String name) throws SQLException;
+
+	void updateEventName(Connection conn, long eventId, String name) throws SQLException;
+
+	/** 이벤트의 한 서버 일정이 확정인지. 일정이 없으면 null */
+	Boolean findEventConfirmed(Connection conn, long eventId, long serverId) throws SQLException;
+
+	/** 일정을 넣거나 고친다. */
+	void upsertEventSchedule(Connection conn, long eventId, long serverId, LocalDateTime start, LocalDateTime end,
+			boolean confirmed) throws SQLException;
 }

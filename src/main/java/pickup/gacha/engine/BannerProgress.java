@@ -11,7 +11,7 @@ import pickup.banner.character.CharacterVO;
 
 /**
  * 배너 하나에서의 진행 상태. 보장 판정에 쓴다.
- * 회원은 2차에서 banner_progress, banner_guarantee_use 테이블에 저장한다.
+ * 회원은 banner_progress, banner_guarantee_use, banner_obtained 테이블에 저장한다(pickup.gacha.save).
  */
 public class BannerProgress implements Serializable {
 
@@ -23,6 +23,27 @@ public class BannerProgress implements Serializable {
 	private final HashMap<Long, Integer> sinceTarget = new HashMap<>();
 	private final LinkedHashMap<Long, Integer> rarityCounts = new LinkedHashMap<>();
 	private LinkedHashMap<Long, ObtainedCharacter> obtainedCharacters = new LinkedHashMap<>();
+
+	/** 저장해 둔 진행(회원)을 되살릴 때 쓴다. */
+	public static BannerProgress restore(int pullCount, Map<Long, Integer> used, Map<Long, Integer> since,
+			Set<Long> obtainedPickups) {
+		BannerProgress progress = new BannerProgress();
+		progress.setPullCount(pullCount);
+		progress.guaranteeUsed.putAll(used);
+		progress.sinceTarget.putAll(since);
+		progress.obtainedPickups.addAll(obtainedPickups);
+		return progress;
+	}
+
+	/** 저장해 둔 획득 캐릭터 한 명을 되살린다. 처음 나온 순서대로 부른다. */
+	public void restoreCharacter(CharacterVO character, boolean pickup, int firstPullNo, int count) {
+		getObtainedCharacters().put(character.getId(), new ObtainedCharacter(character, pickup, firstPullNo, count));
+		rarityCounts.merge(character.getRarityId(), count, Integer::sum);
+	}
+
+	public int getGuaranteeUsedCount(long guaranteeId) {
+		return guaranteeUsed.getOrDefault(guaranteeId, 0);
+	}
 
 	/** 이 배너에서 뽑은 횟수 */
 	public int getPullCount() {

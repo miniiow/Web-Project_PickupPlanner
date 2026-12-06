@@ -6,6 +6,7 @@
 <title><c:if test="${not empty pageTitle}"><c:out value="${pageTitle}"/> - </c:if>픽업 플래너</title>
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 <script src="${pageContext.request.contextPath}/js/keep-scroll.js" defer></script>
+<script src="${pageContext.request.contextPath}/js/nav.js" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -13,25 +14,41 @@
 		<a class="logo" href="${pageContext.request.contextPath}/banner/list.do">픽업 플래너</a>
 		<nav class="site-nav">
 			<a href="${pageContext.request.contextPath}/banner/list.do">배너 목록</a>
+			<a href="${pageContext.request.contextPath}/probability/form.do">확률 계산</a>
+			<a href="${pageContext.request.contextPath}/planner/form.do">재화 플래너</a>
+			<c:if test="${not empty sessionScope.loginMember}">
+				<a href="${pageContext.request.contextPath}/planner/list.do">저장한 계획</a>
+				<a href="${pageContext.request.contextPath}/record/list.do">뽑기 기록</a>
+				<a href="${pageContext.request.contextPath}/record/stats.do">통계</a>
+			</c:if>
 			<c:if test="${sessionScope.loginMember.admin}">
 				<a href="${pageContext.request.contextPath}/admin/banner/list.do">배너 관리</a>
 				<a href="${pageContext.request.contextPath}/admin/import/list.do">가져오기</a>
 				<a href="${pageContext.request.contextPath}/admin/rule/list.do">규칙</a>
 				<a href="${pageContext.request.contextPath}/admin/game/list.do">게임 설정</a>
+				<a href="${pageContext.request.contextPath}/admin/income/list.do">수입</a>
+				<a href="${pageContext.request.contextPath}/admin/event/list.do">이벤트</a>
+				<a href="${pageContext.request.contextPath}/admin/package/list.do">패키지</a>
+				<a href="${pageContext.request.contextPath}/admin/product/list.do">오리지늄 판매</a>
 				<a href="${pageContext.request.contextPath}/admin/image/list.do">이미지</a>
 			</c:if>
 		</nav>
 		<div class="site-user">
 			<c:choose>
 				<c:when test="${not empty sessionScope.loginMember}">
-					<span><c:out value="${sessionScope.loginMember.name}"/></span>
+					<a href="${pageContext.request.contextPath}/member/my.do"><c:out value="${sessionScope.loginMember.name}"/></a>
 					<a href="${pageContext.request.contextPath}/member/logout.do">로그아웃</a>
 				</c:when>
 				<c:otherwise>
 					<a href="${pageContext.request.contextPath}/member/login.do">로그인</a>
+					<a href="${pageContext.request.contextPath}/member/join.do">회원가입</a>
 				</c:otherwise>
 			</c:choose>
 		</div>
 	</div>
 </header>
 <main class="container">
+<c:if test="${not empty sessionScope.siteNotice}">
+	<section class="panel notice"><c:out value="${sessionScope.siteNotice}"/></section>
+	<c:remove var="siteNotice" scope="session"/>
+</c:if>

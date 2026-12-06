@@ -4,7 +4,6 @@
 
 <c:url var="backUrl" value="/banner/list.do">
 	<c:param name="game" value="${banner.gameId}"/>
-	<c:param name="server" value="${backServer}"/>
 </c:url>
 <p class="back-link"><a href="${backUrl}">← 배너 목록</a></p>
 
@@ -14,6 +13,8 @@
 		<span class="hint"><c:out value="${banner.gameName}"/></span>
 	</div>
 	<h1 class="page-title"><c:out value="${banner.name}"/></h1>
+	<c:if test="${not empty banner.imagePath}"><img class="banner-art" src="${ctx}/image/view.do?path=${banner.imagePath}" alt="" loading="lazy" onerror="this.remove()"></c:if>
+	<c:if test="${fn:startsWith(banner.imagePath, 'bannercn/')}"><p class="hint art-source">중국 서버 공지 그림 · 출처 PRTS(prts.wiki), CC BY-NC-SA</p></c:if>
 	<c:if test="${not empty banner.note}"><p class="banner-note"><c:out value="${banner.note}"/></p></c:if>
 
 	<table class="table schedule-table">
@@ -91,12 +92,12 @@
 				</c:if>
 
 				<c:if test="${not empty g.others}">
-					<c:if test="${not empty g.others[0].rate}">
-						<p class="hint">그 밖의 캐릭터 1명당 ${g.others[0].rateText}%</p>
+					<c:if test="${not empty g.normalOther.rate}">
+						<p class="hint">그 밖의 캐릭터 1명당 ${g.normalOther.rateText}%</p>
 					</c:if>
 					<ul class="name-list">
 					<c:forEach var="ch" items="${g.others}">
-						<li><%@ include file="/WEB-INF/views/common/char-img.jspf" %><c:out value="${ch.name}"/><c:if test="${!ch.released}"> <span class="tag-unreleased">한국 미출시</span></c:if></li>
+						<li><%@ include file="/WEB-INF/views/common/char-img.jspf" %><c:out value="${ch.name}"/><c:if test="${!ch.released}"> <span class="tag-unreleased">한국 미출시</span></c:if><c:if test="${ch.weight > 1}"> <span class="hint">×${ch.weight.stripTrailingZeros().toPlainString()} (${ch.rateText}%)</span></c:if></li>
 					</c:forEach>
 					</ul>
 				</c:if>

@@ -58,6 +58,18 @@ MVC(프론트 컨트롤러) 구조입니다. 모든 요청(`*.do`)을 `Dispatche
 - DAO와 서비스는 인터페이스와 구현 클래스로 나눕니다(`XxxDao` → `XxxOracleDao`, `XxxService` → `PickupXxxService`).
 - 데이터를 담는 클래스는 `XxxVO`로 이름 붙입니다(예: `BannerDetailVO`, `CharacterVO`).
 
+## 실행 방법
+
+필요한 것: JDK 21, Tomcat 11, Oracle(직접 설치 또는 Docker), 이클립스(Dynamic Web Project로 가져오기). 이클립스 프로젝트 설정(`.classpath`, `.project`, `.settings/`)이 저장소에 있어 폴더를 그대로 가져오면 됩니다.
+
+1. 아래 "DB 준비"의 SQL을 순서대로 실행합니다.
+2. `src/main/webapp/WEB-INF/db.properties.example`을 같은 폴더에 `db.properties`로 복사해 DB 주소·계정·비밀번호를 채웁니다(이 파일은 저장소에 올리지 않습니다). 환경 변수 `DB_URL` 등으로도 지정할 수 있습니다.
+3. Oracle JDBC 드라이버(`ojdbc11.jar`)를 Tomcat의 `lib` 폴더에 넣습니다.
+4. 이클립스에서 Tomcat 11에 프로젝트를 올려 실행하고 `http://localhost:8080/PickupPlanner/`(프로젝트 이름에 따라 다름)로 접속합니다.
+5. 관리자 화면(`/admin/...`)은 관리자 계정이 있어야 합니다. `member/tool/AdminAccountTool`을 이클립스에서 실행하면 계정 SQL이 만들어집니다.
+
+화면 이미지는 저장소에 없습니다. 관리자 화면의 이미지 메뉴에서 가져오면 서버의 이미지 폴더(`사용자 홈/pickupplanner-images`)에 저장됩니다. 이미지가 없어도 기본 그림으로 동작합니다.
+
 ## DB 준비
 
 `docs/02_database/`의 스크립트를 차례로 실행합니다: `계정_생성.sql`(윈도우, SYSDBA) → `테이블_생성.sql` → `기본_데이터.sql` → `테이블_생성_2차.sql`. 2026-12-05 이전에 만든 DB를 지우지 않고 쓰려면 `변경_한정_보장.sql`을 한 번 실행합니다.
@@ -89,4 +101,7 @@ MVC(프론트 컨트롤러) 구조입니다. 모든 요청(`*.do`)을 `Dispatche
 |docs/02_database/기본_데이터.sql|명일방주 설정값, 캐릭터와 출현 풀, 시험용 배너|
 |docs/02_database/테이블_생성_2차.sql|2차 구현 테이블 21개 생성|
 |docs/03_implementation/URI_정보.md|기능별 URI, 컨트롤러, 화면(JSP) 목록|
+|docs/03_implementation/클래스_다이어그램.drawio|뽑기 요청이 지나가는 핵심 클래스|
+|docs/03_implementation/전체_클래스_다이어그램.drawio|전체 클래스(패키지별)|
+|docs/02_database/시연_데이터.sql|시연용 정기 수입·패키지·이벤트 보상 예시 데이터|
 |docker/README.md|맥북 Docker 개발 환경(Oracle, Tomcat) 실행 방법|
